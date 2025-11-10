@@ -1,4 +1,3 @@
-
 {% load static %}
 <!-- Sidebar -->
 <aside class="sidebar" id="sidebar">
@@ -75,7 +74,7 @@
                 <ul class="nav-dropdown">
                     <li><a href="#">Salary</a></li>
                     <li><a href="{% url 'accounts:all_stations' %}">All Stations</a></li>
-                    <li><a href="#">Deductions</a></li>
+                    <li><a href="{% url 'accounts:payroll_history' %}">Payroll History</a></li>  <!-- ADD THIS LINE -->
                     <li><a href="#">Pay Slips</a></li>
                     <li><a href="#">Reports</a></li>
                 </ul>
@@ -96,30 +95,21 @@
                 </ul>
             </li>
 
-            
-
-            <!-- In the User Management dropdown -->
-<li class="nav-item">
-    <a href="#" class="nav-link has-dropdown">
-        <span class="nav-icon">👤</span>
-        <span class="nav-text">User Management</span>
-        <span class="dropdown-arrow">▼</span>
-    </a>
-    <ul class="nav-dropdown">
-        <li><a href="{% url 'accounts:admin_register' %}">Add Admin</a></li>
-        <li><a href="{% url 'accounts:staff_management' %}">Manage Staff</a></li>
-        <li><a href="#">Manage Users</a></li>
-        <li><a href="#">User Roles</a></li>
-        <li><a href="#">Password Reset</a></li>
-    </ul>
-
-    <li class="nav-item">
-    <a href="{% url 'accounts:site_settings' %}" class="nav-link {% if request.resolver_match.url_name == 'site_settings' %}active{% endif %}">
-        <i class="fas fa-cog nav-icon"></i>
-        <span class="nav-text">Site Settings</span>
-    </a>
-</li>
-   </li>
+            <!-- User Management -->
+            <li class="nav-item">
+                <a href="#" class="nav-link has-dropdown">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-text">User Management</span>
+                    <span class="dropdown-arrow">▼</span>
+                </a>
+                <ul class="nav-dropdown">
+                    <li><a href="{% url 'accounts:admin_register' %}">Add Admin</a></li>
+                    <li><a href="{% url 'accounts:staff_management' %}">Manage Staff</a></li>
+                    <li><a href="#">Manage Users</a></li>
+                    <li><a href="#">User Roles</a></li>
+                    <li><a href="#">Password Reset</a></li>
+                </ul>
+            </li>
         </ul>
     </nav>
 

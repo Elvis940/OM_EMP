@@ -1007,3 +1007,62 @@ class SiteSettingsForm(forms.ModelForm):
                 'class': 'form-check-input'
             }),
         }
+        
+class PayrollHistoryFilterForm(forms.Form):
+    """Form for filtering payroll history"""
+    DATE_FILTER_CHOICES = [
+        ('today', 'Today'),
+        ('yesterday', 'Yesterday'),
+        ('this_week', 'This Week'),
+        ('last_week', 'Last Week'),
+        ('this_month', 'This Month'),
+        ('last_month', 'Last Month'),
+        ('this_year', 'This Year'),
+        ('last_year', 'Last Year'),
+        ('custom', 'Custom Date Range'),
+    ]
+    
+    date_filter = forms.ChoiceField(
+        choices=DATE_FILTER_CHOICES,
+        required=False,
+        widget=forms.Select(attrs={
+            'class': 'form-control',
+            'id': 'date_filter'
+        })
+    )
+    
+    start_date = forms.DateField(
+        required=False,
+        widget=forms.DateInput(attrs={
+            'class': 'form-control',
+            'type': 'date',
+            'id': 'start_date'
+        })
+    )
+    
+    end_date = forms.DateField(
+        required=False,
+        widget=forms.DateInput(attrs={
+            'class': 'form-control',
+            'type': 'date',
+            'id': 'end_date'
+        })
+    )
+    
+    station_filter = forms.ChoiceField(
+        required=False,
+        choices=[
+            ('', 'All Stations'),
+            ('Musanze', 'Musanze'),
+            ('Gisenyi', 'Gisenyi'),
+            ('Mahoko', 'Mahoko'),
+            ('Mukamira', 'Mukamira'),
+            ('Kabaya', 'Kabaya'),
+            ('Ngororero', 'Ngororero'),
+            ('Kidaho', 'Kidaho'),
+            ('Pfunda', 'Pfunda'),
+        ],
+        widget=forms.Select(attrs={
+            'class': 'form-control'
+        })
+    )

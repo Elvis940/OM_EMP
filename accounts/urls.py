@@ -54,4 +54,12 @@ urlpatterns = [
     path('station-employees/<str:station_name>/pdf/', views.export_pdf, name='export_pdf'),
     path('station-employees/<str:station_name>/excel/', views.export_excel, name='export_excel'),
     path('station-employees/<str:station_name>/csv/', views.export_csv, name='export_csv'),
+    
+    
+    # Payroll History URLs
+path('payroll-history/', views.payroll_history, name='payroll_history'),
+path('payroll-history/<int:history_id>/', views.view_payroll_history_detail, name='view_payroll_history_detail'),
+path('payroll-history/<int:history_id>/delete/', views.delete_payroll_history, name='delete_payroll_history'),
+path('payroll-history/<int:history_id>/export-pdf/', views.export_history_pdf, name='export_history_pdf'),
+path('station-employees/<str:station_name>/save-history/', views.save_to_history, name='save_to_history'),
 ]

@@ -1,0 +1,540 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Payroll History - OMStation{% endblock %}
+
+{% block extra_css %}
+<style>
+    .history-container {
+        padding: 1.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        color: #2d3748;
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .stats-bar {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin: 2rem 0;
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 200px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin: 0.5rem 0 0 0;
+        font-weight: 600;
+    }
+
+    .filter-section {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th {
+        background: #f8f9fa;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #2d3748;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .history-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+    }
+
+    .history-table tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 0.875rem;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #5a6fd8;
+        transform: translateY(-2px);
+    }
+
+    .btn-danger {
+        background: #e53e3e;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #c53030;
+        transform: translateY(-2px);
+    }
+
+    .btn-success {
+        background: #48bb78;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #38a169;
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background: #718096;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #4a5568;
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #718096;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    /* Modal Styles */
+    .modal {
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background-color: white;
+        padding: 0;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        width: 90%;
+        max-width: 500px;
+        animation: modalFadeIn 0.3s;
+    }
+
+    @keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        color: #2d3748;
+        font-size: 1.25rem;
+    }
+
+    .close {
+        color: #718096;
+        font-size: 1.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .close:hover {
+        color: #2d3748;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-body p {
+        margin: 0 0 1rem 0;
+        color: #4a5568;
+        line-height: 1.5;
+    }
+
+    .warning-text {
+        color: #e53e3e !important;
+        font-weight: 600;
+        background: #fed7d7;
+        padding: 0.75rem;
+        border-radius: 6px;
+        border-left: 4px solid #e53e3e;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    .modal-footer .btn {
+        min-width: 100px;
+    }
+
+    /* Make sure the modal appears above other content */
+    .modal {
+        z-index: 9999;
+    }
+
+    @media (max-width: 768px) {
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .history-table {
+            min-width: 600px;
+        }
+        
+        .stats-bar {
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            min-width: calc(50% - 1rem);
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .modal-content {
+            width: 95%;
+            margin: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}Payroll History{% endblock %}
+
+{% block content %}
+<div class="history-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">Payroll History</h1>
+        <p class="page-subtitle">View and manage historical payroll data</p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <p class="stat-number">{{ total_records }}</p>
+            <p class="stat-label">TOTAL RECORDS</p>
+        </div>
+        <div class="stat-item">
+            <p class="stat-number">RWF {{ total_amount|floatformat:0 }}</p>
+            <p class="stat-label">TOTAL AMOUNT</p>
+        </div>
+        <div class="stat-item">
+            <p class="stat-number">{{ total_employees }}</p>
+            <p class="stat-label">TOTAL EMPLOYEES</p>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <h3 style="margin-bottom: 1.5rem; color: #2d3748;">Filter History</h3>
+        <form method="GET" class="filter-form">
+            <div class="form-group">
+                <label for="date_filter">Date Filter</label>
+                {{ filter_form.date_filter }}
+            </div>
+            <div class="form-group">
+                <label for="start_date">Start Date</label>
+                {{ filter_form.start_date }}
+            </div>
+            <div class="form-group">
+                <label for="end_date">End Date</label>
+                {{ filter_form.end_date }}
+            </div>
+            <div class="form-group">
+                <label for="station_filter">Station</label>
+                {{ filter_form.station_filter }}
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary" style="height: fit-content;">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+                <a href="{% url 'accounts:payroll_history' %}" class="btn btn-secondary" style="height: fit-content;">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- History Table -->
+    <div class="table-container">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Station</th>
+                    <th>Employees</th>
+                    <th>Total Amount</th>
+                    <th>Created By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in history_records %}
+                <tr>
+                    <td>{{ record.payroll_date|date:"M d, Y" }}</td>
+                    <td>{{ record.station_name }}</td>
+                    <td>{{ record.get_employee_count }}</td>
+                    <td>RWF {{ record.get_total_amount|floatformat:0 }}</td>
+                    <td>{{ record.created_by.get_full_name }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'accounts:view_payroll_history_detail' record.id %}" class="btn btn-primary">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            <a href="{% url 'accounts:export_history_pdf' record.id %}" class="btn btn-success">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </a>
+                            <button type="button" class="btn btn-danger delete-btn" 
+                                    data-record-id="{{ record.id }}" 
+                                    data-station-name="{{ record.station_name }}" 
+                                    data-record-date="{{ record.payroll_date|date:'M d, Y' }}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <h3>No payroll history found</h3>
+                        <p>Save payroll data from station employees page to see history here.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Confirm Deletion</h3>
+            <span class="close">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete the payroll record for <strong id="modal-station-name"></strong> from <strong id="modal-record-date"></strong>?</p>
+            <p class="warning-text">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <form id="deleteForm" method="POST" style="display: inline;">
+                {% csrf_token %}
+                <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                <button type="submit" class="btn btn-danger confirm-delete-btn">
+                    <i class="fas fa-trash"></i> Yes, Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dateFilter = document.getElementById('date_filter');
+    const startDate = document.getElementById('start_date');
+    const endDate = document.getElementById('end_date');
+    
+    function toggleCustomDate() {
+        if (dateFilter.value === 'custom') {
+            startDate.disabled = false;
+            endDate.disabled = false;
+        } else {
+            startDate.disabled = true;
+            endDate.disabled = true;
+            startDate.value = '';
+            endDate.value = '';
+        }
+    }
+    
+    dateFilter.addEventListener('change', toggleCustomDate);
+    toggleCustomDate(); // Initial call
+
+    // Modal functionality
+    const modal = document.getElementById('deleteModal');
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+    const closeBtn = document.querySelector('.close');
+    const cancelBtn = document.querySelector('.cancel-btn');
+    const deleteForm = document.getElementById('deleteForm');
+    const modalStationName = document.getElementById('modal-station-name');
+    const modalRecordDate = document.getElementById('modal-record-date');
+    const confirmDeleteBtn = document.querySelector('.confirm-delete-btn');
+
+    // Open modal when delete button is clicked
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const recordId = this.getAttribute('data-record-id');
+            const stationName = this.getAttribute('data-station-name');
+            const recordDate = this.getAttribute('data-record-date');
+            
+            // Update modal content
+            modalStationName.textContent = stationName;
+            modalRecordDate.textContent = recordDate;
+            
+            // Update form action
+            deleteForm.action = "{% url 'accounts:delete_payroll_history' 0 %}".replace('0', recordId);
+            
+            // Reset delete button state
+            confirmDeleteBtn.innerHTML = '<i class="fas fa-trash"></i> Yes, Delete';
+            confirmDeleteBtn.disabled = false;
+            
+            // Show modal
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        });
+    });
+
+    // Close modal when X is clicked
+    closeBtn.addEventListener('click', function() {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    });
+
+    // Close modal when cancel button is clicked
+    cancelBtn.addEventListener('click', function() {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    });
+
+    // Close modal when clicking outside the modal content
+    window.addEventListener('click', function(event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && modal.style.display === 'flex') {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    });
+
+    // Handle form submission
+    deleteForm.addEventListener('submit', function(e) {
+        // Show loading state
+        const submitBtn = this.querySelector('.confirm-delete-btn');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+        submitBtn.disabled = true;
+        
+        // The form will submit normally to the Django view
+        // You can add additional logic here if needed
+    });
+});
+</script>
+{% endblock %}

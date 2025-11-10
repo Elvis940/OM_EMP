@@ -5,6 +5,10 @@ from datetime import datetime
 from decimal import Decimal
 import json
 
+from django.utils import timezone
+from datetime import timedelta, datetime
+from .models import PayrollHistory
+from .forms import PayrollHistoryFilterForm
 import pandas as pd
 from django.conf import settings
 from django.contrib import messages
@@ -732,7 +736,6 @@ def edit_station_worker(request, employee_id):
         return redirect('accounts:station_workers')
 
 
-# ==================== STATION EMPLOYEES & SALARY MANAGEMENT ====================
 def calculate_employee_data(employees, custom_days=None, custom_deductions=None):
     """Calculate employee data with salary information"""
     employee_data = []
@@ -755,7 +758,6 @@ def calculate_employee_data(employees, custom_days=None, custom_deductions=None)
         net_amount = total_salary - deduction
         
         employee_data.append({
-            'employee': employee,
             'no': len(employee_data) + 1,
             'full_name': employee.get_full_name(),
             'station_name': employee.station,
@@ -768,6 +770,7 @@ def calculate_employee_data(employees, custom_days=None, custom_deductions=None)
             'net_amount': net_amount,
             'employee_id': employee.employee_id,
             'salary_type': 'monthly' if employee.salary_monthly else 'daily'
+            # REMOVED: 'employee': employee - This was causing the JSON serialization error
         })
     
     return employee_data
@@ -1186,3 +1189,214 @@ def site_settings_context(request):
         }
     except:
         return {'site_settings': None}
+    
+
+
+@login_required
+@hr_required
+def save_to_history(request, station_name):
+    """Save current payroll data to history"""
+    if request.method == 'POST':
+        try:
+            # Get session data for days and deductions
+            session_key_days = f'employee_days_{station_name}'
+            session_key_deductions = f'employee_deductions_{station_name}'
+            
+            days_data = request.session.get(session_key_days, {})
+            deductions_data = request.session.get(session_key_deductions, {})
+            
+            # Convert session data back to proper types
+            days_data = float_to_decimal(days_data)
+            deductions_data = float_to_decimal(deductions_data)
+            
+            # Get employees for this station
+            employees = Employee.objects.filter(station=station_name, is_active=True).order_by('first_name')
+            
+            # Calculate employee data with current session values
+            employee_data = calculate_employee_data(employees, days_data, deductions_data)
+            totals = calculate_totals(employee_data)
+            
+            # Convert ALL Decimal objects to float for JSON serialization
+            def convert_decimals_to_floats(obj):
+                if isinstance(obj, Decimal):
+                    return float(obj)
+                elif isinstance(obj, dict):
+                    return {k: convert_decimals_to_floats(v) for k, v in obj.items()}
+                elif isinstance(obj, list):
+                    return [convert_decimals_to_floats(item) for item in obj]
+                return obj
+            
+            # Convert employee data
+            employee_data_json = convert_decimals_to_floats(employee_data)
+            
+            # Convert totals
+            totals_json = convert_decimals_to_floats(totals)
+            
+            # Create payroll history record
+            payroll_history = PayrollHistory.objects.create(
+                station_name=station_name,
+                payroll_date=timezone.now().date(),
+                employee_data=employee_data_json,
+                totals=totals_json,
+                created_by=request.user
+            )
+            
+            messages.success(request, f'✅ Payroll data for {station_name} saved to history successfully!')
+            
+            # REDIRECT TO HISTORY PAGE INSTEAD OF STATION EMPLOYEES
+            return redirect('accounts:payroll_history')
+            
+        except Exception as e:
+            logger.error(f"Error saving to history: {str(e)}")
+            messages.error(request, f'❌ Error saving payroll data to history: {str(e)}')
+    
+    # If there's an error or it's not a POST request, redirect back to station employees
+    return redirect('accounts:station_employees', station_name=station_name)
+
+
+@login_required
+@hr_required
+def payroll_history(request):
+    """View and filter payroll history"""
+    history_records = PayrollHistory.objects.all().order_by('-payroll_date', '-created_at')
+    
+    # Initialize filter form
+    filter_form = PayrollHistoryFilterForm(request.GET or None)
+    
+    # Apply filters
+    if filter_form.is_valid():
+        date_filter = filter_form.cleaned_data.get('date_filter')
+        start_date = filter_form.cleaned_data.get('start_date')
+        end_date = filter_form.cleaned_data.get('end_date')
+        station_filter = filter_form.cleaned_data.get('station_filter')
+        
+        today = timezone.now().date()
+        
+        # Date filtering
+        if date_filter:
+            if date_filter == 'today':
+                history_records = history_records.filter(payroll_date=today)
+            elif date_filter == 'yesterday':
+                history_records = history_records.filter(payroll_date=today - timedelta(days=1))
+            elif date_filter == 'this_week':
+                start_of_week = today - timedelta(days=today.weekday())
+                history_records = history_records.filter(payroll_date__gte=start_of_week)
+            elif date_filter == 'last_week':
+                start_of_last_week = today - timedelta(days=today.weekday() + 7)
+                end_of_last_week = start_of_last_week + timedelta(days=6)
+                history_records = history_records.filter(payroll_date__range=[start_of_last_week, end_of_last_week])
+            elif date_filter == 'this_month':
+                history_records = history_records.filter(
+                    payroll_date__year=today.year,
+                    payroll_date__month=today.month
+                )
+            elif date_filter == 'last_month':
+                first_day_of_last_month = today.replace(day=1) - timedelta(days=1)
+                first_day_of_last_month = first_day_of_last_month.replace(day=1)
+                last_day_of_last_month = today.replace(day=1) - timedelta(days=1)
+                history_records = history_records.filter(
+                    payroll_date__range=[first_day_of_last_month, last_day_of_last_month]
+                )
+            elif date_filter == 'this_year':
+                history_records = history_records.filter(payroll_date__year=today.year)
+            elif date_filter == 'last_year':
+                history_records = history_records.filter(payroll_date__year=today.year - 1)
+        
+        # Custom date range
+        if start_date and end_date:
+            history_records = history_records.filter(payroll_date__range=[start_date, end_date])
+        elif start_date:
+            history_records = history_records.filter(payroll_date__gte=start_date)
+        elif end_date:
+            history_records = history_records.filter(payroll_date__lte=end_date)
+        
+        # Station filtering
+        if station_filter:
+            history_records = history_records.filter(station_name=station_filter)
+    
+    # Calculate statistics
+    total_records = history_records.count()
+    total_amount = sum(record.get_total_amount() for record in history_records)
+    total_employees = sum(record.get_employee_count() for record in history_records)
+    
+    context = {
+        'history_records': history_records,
+        'filter_form': filter_form,
+        'total_records': total_records,
+        'total_amount': total_amount,
+        'total_employees': total_employees,
+    }
+    
+    return render(request, 'admin/payroll_history.html', context)
+
+
+@login_required
+@hr_required
+def view_payroll_history_detail(request, history_id):
+    """View detailed payroll history record"""
+    try:
+        history_record = PayrollHistory.objects.get(id=history_id)
+        
+        context = {
+            'history_record': history_record,
+            'employee_data': history_record.employee_data,
+            'totals': history_record.totals,
+            'station_name': history_record.station_name,
+            'payroll_date': history_record.payroll_date,
+        }
+        
+        return render(request, 'admin/payroll_history_detail.html', context)
+        
+    except PayrollHistory.DoesNotExist:
+        messages.error(request, "Payroll history record not found.")
+        return redirect('accounts:payroll_history')
+
+
+@login_required
+@hr_required
+def delete_payroll_history(request, history_id):
+    """Delete payroll history record"""
+    if request.method == 'POST':
+        try:
+            history_record = PayrollHistory.objects.get(id=history_id)
+            station_name = history_record.station_name
+            history_record.delete()
+            messages.success(request, f'✅ Payroll history record deleted successfully!')
+        except PayrollHistory.DoesNotExist:
+            messages.error(request, "Payroll history record not found.")
+    
+    return redirect('accounts:payroll_history')
+
+
+@login_required
+@hr_required
+def export_history_pdf(request, history_id):
+    """Export payroll history to PDF"""
+    try:
+        history_record = PayrollHistory.objects.get(id=history_id)
+        
+        template_path = 'admin/payroll_history_pdf.html'
+        context = {
+            'station_name': history_record.station_name,
+            'employee_data': history_record.employee_data,
+            'totals': history_record.totals,
+            'payroll_date': history_record.payroll_date,
+            'export_date': datetime.now().strftime("%Y-%m-%d"),
+        }
+        
+        response = HttpResponse(content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="{history_record.station_name}_payroll_history_{history_record.payroll_date}.pdf"'
+        
+        template = get_template(template_path)
+        html = template.render(context)
+        
+        # Create PDF
+        pisa_status = pisa.CreatePDF(html, dest=response)
+        
+        if pisa_status.err:
+            return HttpResponse('We had some errors <pre>' + html + '</pre>')
+        return response
+        
+    except PayrollHistory.DoesNotExist:
+        messages.error(request, "Payroll history record not found.")
+        return redirect('accounts:payroll_history')

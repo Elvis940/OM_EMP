@@ -379,3 +379,27 @@ class SiteSettings(models.Model):
         """Load or create the single settings instance"""
         obj, created = cls.objects.get_or_create(pk=1)
         return obj
+
+class PayrollHistory(models.Model):
+    """Model to store payroll history for each station"""
+    station_name = models.CharField(max_length=50)
+    payroll_date = models.DateField()
+    employee_data = models.JSONField()  # Store the complete employee data
+    totals = models.JSONField()  # Store the totals
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        db_table = 'payroll_history'
+        ordering = ['-payroll_date', '-created_at']
+        verbose_name = 'Payroll History'
+        verbose_name_plural = 'Payroll Histories'
+    
+    def __str__(self):
+        return f"{self.station_name} - {self.payroll_date}"
+    
+    def get_employee_count(self):
+        return len(self.employee_data) if self.employee_data else 0
+    
+    def get_total_amount(self):
+        return self.totals.get('total_net_amount', 0) if self.totals else 0

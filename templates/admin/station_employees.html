@@ -435,6 +435,14 @@
             <i class="fas fa-file-csv"></i>
             Export CSV
         </a>
+
+        <form method="POST" action="{% url 'accounts:save_to_history' station_name=station_name %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="export-btn" style="background: #805ad5;">
+            <i class="fas fa-save"></i>
+            Save to History
+        </button>
+    </form>
     </div>
 
     <!-- Page Header -->

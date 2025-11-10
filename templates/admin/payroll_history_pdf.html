@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Payroll History - {{ station_name }} - {{ payroll_date }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            color: #2d3748;
+        }
+        .header p {
+            margin: 5px 0;
+            color: #718096;
+        }
+        .info-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .info-item {
+            text-align: center;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #4a5568;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th {
+            background-color: #2d3748;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .totals {
+            margin-top: 30px;
+            padding: 20px;
+            background: #2d3748;
+            color: white;
+            border-radius: 5px;
+        }
+        .totals-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        .total-item {
+            text-align: center;
+        }
+        .total-number {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0;
+        }
+        .total-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin: 5px 0 0 0;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #718096;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>OMStation - Payroll History</h1>
+        <p>{{ station_name }} Station - {{ payroll_date }}</p>
+        <p>Exported on: {{ export_date }}</p>
+    </div>
+
+    <div class="info-section">
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Station</div>
+                <div>{{ station_name }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Payroll Date</div>
+                <div>{{ payroll_date }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Employees</div>
+                <div>{{ employee_data|length }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Export Date</div>
+                <div>{{ export_date }}</div>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Employee Name</th>
+                <th>Position</th>
+                <th>Gross Salary</th>
+                <th>Daily Salary</th>
+                <th>Total Days</th>
+                <th>Total Salary</th>
+                <th>Deduction</th>
+                <th>Net Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for employee in employee_data %}
+            <tr>
+                <td>{{ employee.no }}</td>
+                <td>{{ employee.full_name }}</td>
+                <td>{{ employee.position }}</td>
+                <td>RWF {{ employee.gross_salary|floatformat:2 }}</td>
+                <td>RWF {{ employee.daily_salary|floatformat:2 }}</td>
+                <td>{{ employee.total_days }}</td>
+                <td>RWF {{ employee.total_salary|floatformat:2 }}</td>
+                <td>RWF {{ employee.deduction|floatformat:2 }}</td>
+                <td><strong>RWF {{ employee.net_amount|floatformat:2 }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="totals">
+        <div class="totals-grid">
+            <div class="total-item">
+                <p class="total-number">RWF {{ totals.total_net_amount|floatformat:0 }}</p>
+                <p class="total-label">TOTAL NET AMOUNT</p>
+            </div>
+            <div class="total-item">
+                <p class="total-number">RWF {{ totals.total_salary|floatformat:0 }}</p>
+                <p class="total-label">TOTAL SALARY</p>
+            </div>
+            <div class="total-item">
+                <p class="total-number">RWF {{ totals.total_deduction|floatformat:0 }}</p>
+                <p class="total-label">TOTAL DEDUCTIONS</p>
+            </div>
+            <div class="total-item">
+                <p class="total-number">{{ totals.total_days }}</p>
+                <p class="total-label">TOTAL DAYS</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Generated by OMStation Employee Management System</p>
+        <p>This is an automated report. Please contact HR for any discrepancies.</p>
+    </div>
+</body>
+</html>

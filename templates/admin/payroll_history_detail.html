@@ -1,0 +1,570 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Payroll History Detail - OMStation{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-container {
+        padding: 1.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        color: #2d3748;
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .history-info {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-item {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-value {
+        font-size: 1.1rem;
+        color: #2d3748;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .detail-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .detail-table th {
+        background: #f8f9fa;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #2d3748;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .detail-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+    }
+
+    .detail-table tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .totals-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+
+    .totals-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .total-item {
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .total-number {
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1;
+    }
+
+    .total-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin: 0.5rem 0 0 0;
+        font-weight: 600;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 0.875rem;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #5a6fd8;
+        transform: translateY(-2px);
+    }
+
+    .btn-success {
+        background: #48bb78;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #38a169;
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background: #718096;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #4a5568;
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #718096;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    /* Modal Styles */
+    .modal {
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background-color: white;
+        padding: 0;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        width: 90%;
+        max-width: 500px;
+        animation: modalFadeIn 0.3s;
+    }
+
+    @keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        color: #2d3748;
+        font-size: 1.25rem;
+    }
+
+    .close {
+        color: #718096;
+        font-size: 1.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .close:hover {
+        color: #2d3748;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-body p {
+        margin: 0 0 1rem 0;
+        color: #4a5568;
+        line-height: 1.5;
+    }
+
+    .warning-text {
+        color: #e53e3e !important;
+        font-weight: 600;
+        background: #fed7d7;
+        padding: 0.75rem;
+        border-radius: 6px;
+        border-left: 4px solid #e53e3e;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    .modal-footer .btn {
+        min-width: 100px;
+    }
+
+    /* Make sure the modal appears above other content */
+    .modal {
+        z-index: 9999;
+    }
+
+    @media (max-width: 768px) {
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .detail-table {
+            min-width: 800px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .modal-content {
+            width: 95%;
+            margin: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}Payroll History Detail{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">Payroll History Detail</h1>
+        <p class="page-subtitle">View detailed payroll information for {{ station_name }} station</p>
+    </div>
+
+    <!-- History Information -->
+    <div class="history-info">
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Station</div>
+                <div class="info-value">{{ station_name }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Payroll Date</div>
+                <div class="info-value">{{ payroll_date|date:"F d, Y" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Employees</div>
+                <div class="info-value">{{ employee_data|length }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Created By</div>
+                <div class="info-value">{{ history_record.created_by.get_full_name }}</div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{% url 'accounts:export_history_pdf' history_record.id %}" class="btn btn-success">
+                <i class="fas fa-file-pdf"></i> Export PDF
+            </a>
+            <a href="{% url 'accounts:payroll_history' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to History
+            </a>
+            <button type="button" class="btn btn-danger delete-btn" 
+                    data-record-id="{{ history_record.id }}" 
+                    data-station-name="{{ station_name }}" 
+                    data-record-date="{{ payroll_date|date:'M d, Y' }}">
+                <i class="fas fa-trash"></i> Delete Record
+            </button>
+        </div>
+    </div>
+
+    <!-- Totals Section -->
+    <div class="totals-section">
+        <div class="totals-grid">
+            <div class="total-item">
+                <p class="total-number">RWF {{ totals.total_net_amount|floatformat:0 }}</p>
+                <p class="total-label">TOTAL NET AMOUNT</p>
+            </div>
+            <div class="total-item">
+                <p class="total-number">RWF {{ totals.total_salary|floatformat:0 }}</p>
+                <p class="total-label">TOTAL SALARY</p>
+            </div>
+            <div class="total-item">
+                <p class="total-number">RWF {{ totals.total_deduction|floatformat:0 }}</p>
+                <p class="total-label">TOTAL DEDUCTIONS</p>
+            </div>
+            <div class="total-item">
+                <p class="total-number">{{ totals.total_days }}</p>
+                <p class="total-label">TOTAL DAYS</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Data Table -->
+    <div class="table-container">
+        <table class="detail-table">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Employee Name</th>
+                    <th>Position</th>
+                    <th>Gross Salary</th>
+                    <th>Daily Salary</th>
+                    <th>Total Days</th>
+                    <th>Total Salary</th>
+                    <th>Deduction</th>
+                    <th>Net Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in employee_data %}
+                <tr>
+                    <td>{{ employee.no }}</td>
+                    <td>{{ employee.full_name }}</td>
+                    <td>{{ employee.position }}</td>
+                    <td>RWF {{ employee.gross_salary|floatformat:2 }}</td>
+                    <td>RWF {{ employee.daily_salary|floatformat:2 }}</td>
+                    <td>{{ employee.total_days }}</td>
+                    <td>RWF {{ employee.total_salary|floatformat:2 }}</td>
+                    <td>RWF {{ employee.deduction|floatformat:2 }}</td>
+                    <td><strong>RWF {{ employee.net_amount|floatformat:2 }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h3>No employee data found</h3>
+                        <p>No payroll data available for this record.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="history-info">
+        <h3 style="margin-bottom: 1rem; color: #2d3748;">Payroll Summary</h3>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Total Gross Salary</div>
+                <div class="info-value">RWF {{ totals.total_gross_salary|floatformat:2 }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Daily Salary</div>
+                <div class="info-value">RWF {{ totals.total_daily_salary|floatformat:2 }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Salary Paid</div>
+                <div class="info-value">RWF {{ totals.total_salary|floatformat:2 }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Deductions</div>
+                <div class="info-value">RWF {{ totals.total_deduction|floatformat:2 }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Net Amount</div>
+                <div class="info-value"><strong>RWF {{ totals.total_net_amount|floatformat:2 }}</strong></div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Employees</div>
+                <div class="info-value">{{ totals.total_employees }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Days Worked</div>
+                <div class="info-value">{{ totals.total_days }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Action Buttons -->
+    <div class="action-buttons" style="margin-top: 2rem;">
+        <a href="{% url 'accounts:export_history_pdf' history_record.id %}" class="btn btn-success">
+            <i class="fas fa-file-pdf"></i> Export as PDF
+        </a>
+        <a href="{% url 'accounts:payroll_history' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to History
+        </a>
+        <a href="{% url 'accounts:station_employees' station_name %}" class="btn btn-primary">
+            <i class="fas fa-building"></i> Go to {{ station_name }} Station
+        </a>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Confirm Deletion</h3>
+            <span class="close">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete the payroll record for <strong id="modal-station-name"></strong> from <strong id="modal-record-date"></strong>?</p>
+            <p class="warning-text">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <form id="deleteForm" method="POST" style="display: inline;">
+                {% csrf_token %}
+                <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                <button type="submit" class="btn btn-danger confirm-delete-btn">
+                    <i class="fas fa-trash"></i> Yes, Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Modal functionality
+    const modal = document.getElementById('deleteModal');
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+    const closeBtn = document.querySelector('.close');
+    const cancelBtn = document.querySelector('.cancel-btn');
+    const deleteForm = document.getElementById('deleteForm');
+    const modalStationName = document.getElementById('modal-station-name');
+    const modalRecordDate = document.getElementById('modal-record-date');
+    const confirmDeleteBtn = document.querySelector('.confirm-delete-btn');
+
+    // Open modal when delete button is clicked
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const recordId = this.getAttribute('data-record-id');
+            const stationName = this.getAttribute('data-station-name');
+            const recordDate = this.getAttribute('data-record-date');
+            
+            // Update modal content
+            modalStationName.textContent = stationName;
+            modalRecordDate.textContent = recordDate;
+            
+            // Update form action
+            deleteForm.action = "{% url 'accounts:delete_payroll_history' 0 %}".replace('0', recordId);
+            
+            // Reset delete button state
+            confirmDeleteBtn.innerHTML = '<i class="fas fa-trash"></i> Yes, Delete';
+            confirmDeleteBtn.disabled = false;
+            
+            // Show modal
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        });
+    });
+
+    // Close modal when X is clicked
+    closeBtn.addEventListener('click', function() {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    });
+
+    // Close modal when cancel button is clicked
+    cancelBtn.addEventListener('click', function() {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    });
+
+    // Close modal when clicking outside the modal content
+    window.addEventListener('click', function(event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && modal.style.display === 'flex') {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    });
+
+    // Handle form submission
+    deleteForm.addEventListener('submit', function(e) {
+        // Show loading state
+        const submitBtn = this.querySelector('.confirm-delete-btn');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+        submitBtn.disabled = true;
+        
+        // The form will submit normally to the Django view
+    });
+});
+</script>
+{% endblock %}
