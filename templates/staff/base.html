@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Staff Portal - OMStation{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/staff.css' %}">
+</head>
+<body>
+    <!-- Staff Container -->
+    <div class="staff-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <a href="{% url 'accounts:staff_dashboard' %}">
+                    <img src="{% static 'images/OmLogo-Trns.png' %}" alt="OMStation Logo" class="logo-img">
+                    <span class="logo-text">OMStation Staff</span>
+                </a>
+                <button class="sidebar-close" id="sidebarClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- User Info -->
+            <div class="sidebar-user">
+                <div class="user-avatar">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">{{ user.get_full_name }}</div>
+                    <div class="user-role">{{ user.get_user_type_display }}</div>
+                    <div class="user-station">{{ user.station }} Station</div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="{% url 'accounts:staff_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'staff_dashboard' %}active{% endif %}">
+                            <i class="fas fa-tachometer-alt nav-icon"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item has-dropdown">
+                        <a href="#" class="nav-link dropdown-toggle">
+                            <i class="fas fa-users nav-icon"></i>
+                            <span class="nav-text">Worker Management</span>
+                            <i class="fas fa-chevron-down dropdown-arrow"></i>
+                        </a>
+                        <ul class="nav-dropdown">
+                            <li><a href="{% url 'accounts:station_workers' %}">View Workers</a></li>
+                            <li><a href="{% url 'accounts:add_station_worker' %}">Add Worker</a></li>
+                            <li><a href="#">Attendance</a></li>
+                            <li><a href="#">Performance</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item has-dropdown">
+                        <a href="#" class="nav-link dropdown-toggle">
+                            <i class="fas fa-chart-line nav-icon"></i>
+                            <span class="nav-text">Reports</span>
+                            <i class="fas fa-chevron-down dropdown-arrow"></i>
+                        </a>
+                        <ul class="nav-dropdown">
+                            <li><a href="#">Daily Reports</a></li>
+                            <li><a href="#">Weekly Reports</a></li>
+                            <li><a href="#">Monthly Reports</a></li>
+                            <li><a href="#">Financial Reports</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-calendar-alt nav-icon"></i>
+                            <span class="nav-text">Schedule</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-cog nav-icon"></i>
+                            <span class="nav-text">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <a href="{% url 'accounts:logout' %}" class="footer-link logout">
+                    <i class="fas fa-sign-out-alt nav-icon"></i>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="staff-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <h1 class="page-title">{% block page_title %}Staff Dashboard{% endblock %}</h1>
+                </div>
+                <div class="header-right">
+                    <div class="header-item">
+                        <button class="header-btn notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge">3</span>
+                        </button>
+                    </div>
+                    <div class="header-item">
+                        <button class="header-btn user-btn" id="userDropdownBtn">
+                            <div class="user-avatar-sm">
+                                {{ user.first_name|first|upper }}
+                            </div>
+                            <span class="user-name">{{ user.get_full_name }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-user"></i>
+                                My Profile
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="{% url 'accounts:logout' %}" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Wrapper -->
+            <div class="content-wrapper">
+                {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% block content %}
+                <!-- Content will be injected here -->
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+
+    
+
+    <!-- Also load external JS file -->
+    <script src="{% static 'js/staff.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

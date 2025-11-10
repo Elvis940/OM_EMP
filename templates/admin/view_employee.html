@@ -1,0 +1,299 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Employee Details - OMStation{% endblock %}
+
+{% block page_title %}Employee Details{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="employee-details">
+        <!-- Header -->
+        <div class="detail-header">
+            <div class="employee-avatar">
+                {{ employee.first_name|first|upper }}{{ employee.last_name|first|upper }}
+            </div>
+            <div class="employee-main-info">
+                <h2>{{ employee.get_full_name }}</h2>
+                <p class="employee-id">{{ employee.employee_id }}</p>
+                <div class="employee-status">
+                    <span class="status-badge {% if employee.is_active %}badge-success{% else %}badge-danger{% endif %}">
+                        {{ employee.is_active|yesno:"Active,Inactive" }}
+                    </span>
+                    <span class="station-badge">{{ employee.station }}</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'accounts:edit_employee' employee.employee_id %}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i>
+                    Edit
+                </a>
+                <a href="{% url 'accounts:employee_management' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to List
+                </a>
+            </div>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="details-grid">
+            <!-- Personal Information -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h3>Personal Information</h3>
+                </div>
+                <div class="detail-card-body">
+                    <div class="detail-row">
+                        <span class="detail-label">Full Name:</span>
+                        <span class="detail-value">{{ employee.get_full_name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Gender:</span>
+                        <span class="detail-value">{{ employee.get_gender_display }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Employee ID:</span>
+                        <span class="detail-value">{{ employee.employee_id }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Station Information -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h3>Station Information</h3>
+                </div>
+                <div class="detail-card-body">
+                    <div class="detail-row">
+                        <span class="detail-label">Station:</span>
+                        <span class="detail-value">{{ employee.station }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Salary Information -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h3>Salary Information</h3>
+                </div>
+                <div class="detail-card-body">
+                    {% if employee.salary_monthly %}
+                    <div class="detail-row">
+                        <span class="detail-label">Monthly Salary:</span>
+                        <span class="detail-value salary">RWF {{ employee.salary_monthly|floatformat:0 }}</span>
+                    </div>
+                    {% endif %}
+                    {% if employee.salary_daily %}
+                    <div class="detail-row">
+                        <span class="detail-label">Daily Salary:</span>
+                        <span class="detail-value salary">RWF {{ employee.salary_daily|floatformat:0 }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="detail-row">
+                        <span class="detail-label">Salary Type:</span>
+                        <span class="detail-value">{{ employee.get_salary_type }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h3>Contact Information</h3>
+                </div>
+                <div class="detail-card-body">
+                    <div class="detail-row">
+                        <span class="detail-label">Phone:</span>
+                        <span class="detail-value">{{ employee.phone_number }}</span>
+                    </div>
+                    {% if employee.email %}
+                    <div class="detail-row">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value">{{ employee.email }}</span>
+                    </div>
+                    {% endif %}
+                    {% if employee.whatsapp_number %}
+                    <div class="detail-row">
+                        <span class="detail-label">WhatsApp:</span>
+                        <span class="detail-value">{{ employee.whatsapp_number }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Location Information -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h3>Location Information</h3>
+                </div>
+                <div class="detail-card-body">
+                    <div class="detail-row">
+                        <span class="detail-label">Home Location:</span>
+                        <span class="detail-value">{{ employee.home_location }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Uniform Information -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h3>Uniform Information</h3>
+                </div>
+                <div class="detail-card-body">
+                    <div class="detail-row">
+                        <span class="detail-label">Uniform Provided:</span>
+                        <span class="detail-value uniform-badge {% if employee.uniform_details == 'YES' %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ employee.get_uniform_details_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Information -->
+            <div class="detail-card">
+                <div class="detail-card-header">
+                    <h3>System Information</h3>
+                </div>
+                <div class="detail-card-body">
+                    <div class="detail-row">
+                        <span class="detail-label">Created:</span>
+                        <span class="detail-value">{{ employee.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Last Updated:</span>
+                        <span class="detail-value">{{ employee.updated_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.employee-details {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.detail-header {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.employee-avatar {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.employee-main-info h2 {
+    margin: 0 0 0.5rem 0;
+    color: #2d3748;
+}
+
+.employee-id {
+    color: #718096;
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+}
+
+.employee-status {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.header-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 1rem;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.detail-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.detail-card-header {
+    background: #f7fafc;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-card-header h3 {
+    margin: 0;
+    color: #2d3748;
+    font-size: 1.1rem;
+}
+
+.detail-card-body {
+    padding: 1.5rem;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: between;
+    align-items: start;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f7fafc;
+}
+
+.detail-row:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: #4a5568;
+    min-width: 120px;
+}
+
+.detail-value {
+    color: #2d3748;
+    flex: 1;
+    text-align: right;
+}
+
+.salary {
+    font-weight: 700;
+    color: #2d3748;
+}
+
+/* Reuse badges from previous CSS */
+.status-badge, .station-badge, .uniform-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.badge-success { background: #f0fff4; color: #38a169; }
+.badge-warning { background: #fffaf0; color: #dd6b20; }
+.badge-danger { background: #fff5f5; color: #e53e3e; }
+.station-badge { background: #ebf8ff; color: #3182ce; }
+</style>
+{% endblock %}

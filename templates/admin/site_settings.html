@@ -1,0 +1,543 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Site Settings - OMStation{% endblock %}
+
+{% block page_title %}Site Settings{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <div class="settings-header">
+        <h1>Site Settings</h1>
+        <p>Manage your website content and appearance</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="settings-form">
+        {% csrf_token %}
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Tabs Navigation -->
+        <div class="settings-tabs">
+            <button type="button" class="tab-btn active" data-tab="general">General</button>
+            <button type="button" class="tab-btn" data-tab="homepage">Homepage</button>
+            <button type="button" class="tab-btn" data-tab="contact">Contact & Social</button>
+            <button type="button" class="tab-btn" data-tab="seo">SEO</button>
+            <button type="button" class="tab-btn" data-tab="maintenance">Maintenance</button>
+        </div>
+
+        <!-- General Settings Tab -->
+        <div class="tab-content active" id="general-tab">
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-cog"></i>
+                    General Settings
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Site Name</label>
+                        {{ form.site_name }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Site Description</label>
+                        {{ form.site_description }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homepage Settings Tab -->
+        <div class="tab-content" id="homepage-tab">
+            <!-- Hero Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-home"></i>
+                    Hero Section
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Hero Title</label>
+                        {{ form.hero_title }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Hero Button Text</label>
+                        {{ form.hero_button_text }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hero Subtitle</label>
+                    {{ form.hero_subtitle }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hero Button Link</label>
+                    {{ form.hero_button_link }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hero Background Image</label>
+                    {{ form.hero_background_image }}
+                    {% if settings.hero_background_image %}
+                        <div class="current-image">
+                            <p>Current Image:</p>
+                            <img src="{{ settings.hero_background_image.url }}" alt="Current hero background" style="max-width: 200px; height: auto;">
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- About Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    About Section
+                </h3>
+                <div class="form-group">
+                    <label class="form-label">About Title</label>
+                    {{ form.about_title }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">About Content</label>
+                    {{ form.about_content }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">About Image</label>
+                    {{ form.about_image }}
+                    {% if settings.about_image %}
+                        <div class="current-image">
+                            <p>Current Image:</p>
+                            <img src="{{ settings.about_image.url }}" alt="Current about image" style="max-width: 200px; height: auto;">
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Services Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-concierge-bell"></i>
+                    Services Section
+                </h3>
+                <div class="form-group">
+                    <label class="form-label">Services Title</label>
+                    {{ form.services_title }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Services Subtitle</label>
+                    {{ form.services_subtitle }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact & Social Tab -->
+        <div class="tab-content" id="contact-tab">
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-address-book"></i>
+                    Contact Information
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        {{ form.contact_phone }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        {{ form.contact_email }}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    {{ form.contact_address }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-share-alt"></i>
+                    Social Media
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Facebook URL</label>
+                        {{ form.facebook_url }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Twitter URL</label>
+                        {{ form.twitter_url }}
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Instagram URL</label>
+                        {{ form.instagram_url }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">LinkedIn URL</label>
+                        {{ form.linkedin_url }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEO Tab -->
+        <div class="tab-content" id="seo-tab">
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-search"></i>
+                    SEO Settings
+                </h3>
+                <div class="form-group">
+                    <label class="form-label">Meta Title</label>
+                    {{ form.meta_title }}
+                    <small class="helptext">Appears in browser tab and search results</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Meta Description</label>
+                    {{ form.meta_description }}
+                    <small class="helptext">Brief description for search engines</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Meta Keywords</label>
+                    {{ form.meta_keywords }}
+                    <small class="helptext">Comma-separated keywords for SEO</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Maintenance Tab -->
+        <div class="tab-content" id="maintenance-tab">
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-tools"></i>
+                    Maintenance Mode
+                </h3>
+                <div class="form-group">
+                    <div class="form-check">
+                        {{ form.maintenance_mode }}
+                        <label class="form-label" for="{{ form.maintenance_mode.id_for_label }}">
+                            Enable Maintenance Mode
+                        </label>
+                    </div>
+                    <small class="helptext">When enabled, visitors will see a maintenance message</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Maintenance Message</label>
+                    {{ form.maintenance_message }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Save Settings
+            </button>
+            <a href="{% url 'home' %}" class="btn btn-secondary" target="_blank">
+                <i class="fas fa-eye"></i>
+                View Homepage
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .settings-container {
+        padding: 0;
+    }
+
+    .settings-header {
+        background: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .settings-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .settings-header p {
+        color: #6b7280;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .settings-form {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        padding: 2rem;
+    }
+
+    .settings-tabs {
+        display: flex;
+        border-bottom: 2px solid #e5e7eb;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .tab-btn {
+        background: none;
+        border: none;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        color: #6b7280;
+        cursor: pointer;
+        transition: var(--transition);
+        border-bottom: 3px solid transparent;
+        white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+        color: var(--primary-color);
+    }
+
+    .tab-btn.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .form-section {
+        margin-bottom: 2.5rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .section-title {
+        color: var(--dark-color);
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.9rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: var(--border-radius);
+        font-size: 0.9rem;
+        transition: var(--transition);
+        background: white;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-check-input {
+        width: 1.2rem;
+        height: 1.2rem;
+    }
+
+    .helptext {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .current-image {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: var(--border-radius);
+        border: 1px solid #e5e7eb;
+    }
+
+    .current-image p {
+        margin: 0 0 0.5rem 0;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e5e7eb;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--border-radius);
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-secondary {
+        background: #f8fafc;
+        color: #374151;
+        border: 1px solid #d1d5db;
+    }
+
+    .btn-secondary:hover {
+        background: #f1f5f9;
+    }
+
+    .alert {
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 1.5rem;
+        border: 1px solid;
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #065f46;
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .alert-error {
+        background: rgba(239, 68, 68, 0.1);
+        color: #991b1b;
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    @media (max-width: 768px) {
+        .settings-header,
+        .settings-form {
+            padding: 1.5rem;
+        }
+
+        .settings-tabs {
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Tab functionality
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // Remove active class from all buttons and contents
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to current button and content
+                this.classList.add('active');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+        
+        // Image preview functionality
+        const imageInputs = document.querySelectorAll('input[type="file"]');
+        imageInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // You can add image preview here if needed
+                        console.log('Image selected:', e.target.result);
+                    }
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

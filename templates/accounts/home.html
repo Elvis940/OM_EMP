@@ -1,0 +1,253 @@
+{% load i18n %}
+
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="{{ request.LANGUAGE_CODE|default:'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_settings.meta_title|default:"OMStation - Employee Management System" }}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'images/OmLogo-Trns.png' %}">
+    
+    <!-- Dynamic Meta Tags -->
+    <meta name="description" content="{{ site_settings.meta_description|default:'OMStation provides quality fuel and automotive services in Rwanda' }}">
+    <meta name="keywords" content="{{ site_settings.meta_keywords|default:'fuel, station, petrol, diesel, Rwanda' }}">
+</head>
+<body>
+    <!-- Maintenance Mode Check -->
+    {% if site_settings.maintenance_mode %}
+    <div class="maintenance-mode">
+        <div class="maintenance-content">
+            <h2>🚧 Site Under Maintenance</h2>
+            <p>{{ site_settings.maintenance_message|default:"Site is under maintenance. Please check back later." }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Header with White Background -->
+    <header class="header">
+        <nav class="navbar">
+            <!-- Logo on left corner -->
+            <div class="logo-container">
+                <img src="{% static 'images/OmLogo-Trns.png' %}" alt="{{ site_settings.site_name|default:'OMStation' }} Logo" class="logo-img">
+                <span class="company-name">{{ site_settings.site_name|default:"OMStation" }}</span>
+            </div>
+            
+            <!-- Navigation container on right -->
+            <div class="nav-container" id="nav-container">
+                <!-- Navigation links -->
+                <div class="nav-links">
+                    <a href="#home">Home</a>
+                    <a href="#services">Services</a>
+                    <a href="#about">About Us</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                
+                <div class="login-buttons">
+                    <a href="{% url 'accounts:admin_login' %}" class="login-btn">Admin Login</a>
+                    <a href="{% url 'accounts:staff_login' %}" class="login-btn">Staff Login</a>
+                    <a href="{% url 'accounts:workers_login' %}" class="login-btn">Workers Login</a>
+                </div>
+            </div>
+
+            <!-- Mobile menu button -->
+            <div class="menu-toggle" id="mobile-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section with Dynamic Background Image -->
+    <section class="hero" id="home" 
+        style="{% if site_settings.hero_background_image %}background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ site_settings.hero_background_image.url }}');{% else %}background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{% static 'images/20.jpeg' %}');{% endif %} background-size: cover; background-position: center; background-repeat: no-repeat;">
+        <h1>{{ site_settings.hero_title|default:"Welcome to OMStation" }}</h1>
+        <p>{{ site_settings.hero_subtitle|default:"Streamline your workforce operations with our comprehensive Employee Management System. Automate registration, attendance tracking, payroll processing, and performance reporting across all your stations." }}</p>
+        
+       <div class="cta-buttons">
+    <a href="{{ site_settings.hero_button_link|default_url:'accounts:admin_login' }}" class="cta-btn cta-primary">
+        {{ site_settings.hero_button_text|default:"Get Started" }}
+    </a>
+</div>
+    </section>
+
+    <!-- Features Section with Light White Background -->
+    <section class="features" id="services">
+        <div class="features-container">
+            <h2>{{ site_settings.services_title|default:"System Features" }}</h2>
+            <p class="services-subtitle" style="text-align: center; color: #666; margin-bottom: 2rem; font-size: 1.1rem;">
+                {{ site_settings.services_subtitle|default:"Comprehensive workforce management solutions for your organization" }}
+            </p>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>👥 Employee Management</h3>
+                    <p>Register and manage employee profiles with comprehensive details including positions, departments, and station assignments</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📊 Attendance Tracking</h3>
+                    <p>Automated attendance system with real-time monitoring and station-based management</p>
+                </div>
+                <div class="feature-card">
+                    <h3>💰 Payroll Processing</h3>
+                    <p>Calculate salaries, deductions, and promotions efficiently with daily/monthly options</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📈 Performance Reports</h3>
+                    <p>Generate detailed reports in PDF or Excel format for stations and departments</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🏢 Multi-Station Support</h3>
+                    <p>Manage employees across multiple stations: Musanze, Gisenyi, Mahoko, and more</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔐 Role-Based Access</h3>
+                    <p>Secure access for Admins, Staff Members, and Workers with appropriate permissions</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section class="features" id="about" style="background: #f8f9fa;">
+        <div class="features-container">
+            <h2>{{ site_settings.about_title|default:"About Us" }}</h2>
+            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+                <p style="font-size: 1.1rem; color: #666; line-height: 1.6; margin-bottom: 2rem;">
+                    {{ site_settings.about_content|default:"OMStation is a leading provider of comprehensive employee management solutions. We specialize in creating efficient systems that streamline workforce operations across multiple stations and departments." }}
+                </p>
+                
+                {% if site_settings.about_image %}
+                <div class="about-image" style="margin: 2rem 0;">
+                    <img src="{{ site_settings.about_image.url }}" alt="About {{ site_settings.site_name|default:'OMStation' }}" style="max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                </div>
+                {% endif %}
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>🎯 Our Mission</h3>
+                        <p>To provide innovative solutions that simplify workforce management and enhance organizational productivity</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>⭐ Our Vision</h3>
+                        <p>To be the leading employee management system provider in the region</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>💡 Our Values</h3>
+                        <p>Innovation, Efficiency, Reliability, and Customer Satisfaction</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer with Light White Background -->
+    <footer class="footer" id="contact">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>Follow Us</h3>
+                <ul>
+                    {% if site_settings.facebook_url %}
+                    <li><a href="{{ site_settings.facebook_url }}" target="_blank">Facebook</a></li>
+                    {% endif %}
+                    {% if site_settings.twitter_url %}
+                    <li><a href="{{ site_settings.twitter_url }}" target="_blank">Twitter</a></li>
+                    {% endif %}
+                    {% if site_settings.linkedin_url %}
+                    <li><a href="{{ site_settings.linkedin_url }}" target="_blank">LinkedIn</a></li>
+                    {% endif %}
+                    {% if site_settings.instagram_url %}
+                    <li><a href="{{ site_settings.instagram_url }}" target="_blank">Instagram</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <div class="contact-info">
+                    {% if site_settings.contact_email %}
+                    <p>📧 {{ site_settings.contact_email }}</p>
+                    {% endif %}
+                    {% if site_settings.contact_phone %}
+                    <p>📞 {{ site_settings.contact_phone }}</p>
+                    {% endif %}
+                    {% if site_settings.contact_address %}
+                    <p>📍 {{ site_settings.contact_address }}</p>
+                    {% endif %}
+                    <p>🏢 {{ site_settings.site_name|default:"OMStation" }} Headquarters</p>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>System Features</h3>
+                <ul>
+                    <li><a href="#services">Employee Management</a></li>
+                    <li><a href="#services">Attendance Tracking</a></li>
+                    <li><a href="#services">Payroll Processing</a></li>
+                    <li><a href="#services">Performance Reports</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2024 {{ site_settings.site_name|default:"OMStation" }}. All rights reserved. Employee Management System</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/script.js' %}"></script>
+    
+    <style>
+        /* Maintenance Mode Styles */
+        .maintenance-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .maintenance-content {
+            max-width: 500px;
+            padding: 2rem;
+        }
+        
+        .maintenance-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .maintenance-content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        /* Ensure content is hidden when maintenance mode is active */
+        body:has(.maintenance-mode) .header,
+        body:has(.maintenance-mode) .hero,
+        body:has(.maintenance-mode) .features,
+        body:has(.maintenance-mode) .footer {
+            display: none;
+        }
+    </style>
+</body>
+</html>

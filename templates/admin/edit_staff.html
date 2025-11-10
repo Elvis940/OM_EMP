@@ -1,0 +1,464 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Edit Staff - OMStation{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-staff-form {
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 1rem;
+    }
+
+    .form-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-section {
+        margin-bottom: 2rem;
+    }
+
+    .section-title {
+        color: #2d3748;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-title i {
+        color: #667eea;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .form-container {
+            padding: 2rem;
+        }
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.9rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .error-message {
+        color: #e53e3e;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .alert {
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border: 1px solid;
+    }
+
+    .alert-success {
+        background: rgba(72, 187, 120, 0.1);
+        color: #276749;
+        border-color: rgba(72, 187, 120, 0.3);
+    }
+
+    .alert-error {
+        background: rgba(245, 101, 101, 0.1);
+        color: #c53030;
+        border-color: rgba(245, 101, 101, 0.3);
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+        background: #f7fafc;
+        color: #4a5568;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+        background: #edf2f7;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 640px) {
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .form-actions .btn {
+            width: 100%;
+        }
+    }
+
+    .required::after {
+        content: " *";
+        color: #e53e3e;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-check-input {
+        width: 1.2rem;
+        height: 1.2rem;
+    }
+
+    /* Additional styles for dynamic fields */
+    .station-field:disabled {
+        background-color: #f7fafc;
+        color: #a0aec0;
+        cursor: not-allowed;
+    }
+
+    .helptext {
+        font-size: 0.8rem;
+        color: #718096;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .salary-note {
+        background: #f0fff4;
+        border: 1px solid #9ae6b4;
+        border-radius: 6px;
+        padding: 0.75rem;
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: #276749;
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}Edit Staff Member{% endblock %}
+
+{% block content %}
+<div class="edit-staff-form">
+    <div class="form-container">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Form Errors -->
+            {% if form.errors %}
+                <div class="alert alert-error">
+                    <strong>Please correct the errors below:</strong>
+                    <ul style="margin: 0.5rem 0 0 1rem;">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>{{ field|title }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <!-- Personal Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-user"></i>
+                    Personal Information
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required">First Name</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <span class="error-message">{{ form.first_name.errors }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Last Name</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <span class="error-message">{{ form.last_name.errors }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Gender</label>
+                        {{ form.gender }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-envelope"></i>
+                    Contact Information
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required">Email Address</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <span class="error-message">{{ form.email.errors }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Phone Number</label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                            <span class="error-message">{{ form.phone_number.errors }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Home Location -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-home"></i>
+                    Home Location
+                </h3>
+                <div class="form-group">
+                    {{ form.home_location }}
+                </div>
+            </div>
+
+            <!-- Staff Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-id-card"></i>
+                    Staff Information
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required">Staff ID</label>
+                        {{ form.employee_id }}
+                        {% if form.employee_id.errors %}
+                            <span class="error-message">{{ form.employee_id.errors }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Role</label>
+                        {{ form.user_type }}
+                    </div>
+                    
+                    <div class="form-group" id="station-field-group">
+                        <label class="form-label" id="station-label">Station</label>
+                        {{ form.station }}
+                        <div class="helptext" id="station-help"></div>
+                        {% if form.station.errors %}
+                            <span class="error-message">{{ form.station.errors }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Daily Salary (RWF)</label>
+                        {{ form.salary_daily }}
+                        {% if form.salary_daily.errors %}
+                            <span class="error-message">{{ form.salary_daily.errors }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Monthly Salary (RWF)</label>
+                        {{ form.salary_monthly }}
+                        {% if form.salary_monthly.errors %}
+                            <span class="error-message">{{ form.salary_monthly.errors }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="salary-note">
+                    <strong>Note:</strong> Please provide either daily or monthly salary. At least one salary field is required.
+                </div>
+                {% if form.non_field_errors %}
+                    <div class="error-message">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Status -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-toggle-on"></i>
+                    Account Status
+                </h3>
+                <div class="form-group">
+                    <div class="form-check">
+                        {{ form.is_active }}
+                        <label class="form-label" for="{{ form.is_active.id_for_label }}">
+                            Active Account
+                        </label>
+                    </div>
+                    <small class="helptext">Uncheck to deactivate this staff member's account.</small>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="form-actions">
+                <a href="{% url 'accounts:staff_management' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Staff List
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Update Staff Member
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const userTypeSelect = document.getElementById('user_type_select');
+    const stationField = document.querySelector('.station-field');
+    const stationFieldGroup = document.getElementById('station-field-group');
+    const stationLabel = document.getElementById('station-label');
+    const stationHelp = document.getElementById('station-help');
+    
+    function updateStationField() {
+        const selectedRole = userTypeSelect.value;
+        
+        if (selectedRole === 'STATION_MANAGER') {
+            // Enable and require station field for station managers
+            stationField.removeAttribute('disabled');
+            stationField.setAttribute('required', 'required');
+            stationLabel.classList.add('required');
+            stationHelp.textContent = 'Station is required for Station Managers';
+            stationFieldGroup.style.display = 'block';
+        } else if (selectedRole === 'ACCOUNTANT') {
+            // Disable and clear station field for accountants
+            stationField.setAttribute('disabled', 'disabled');
+            stationField.removeAttribute('required');
+            stationField.value = '';
+            stationLabel.classList.remove('required');
+            stationHelp.textContent = 'Accountant Officers work across all stations';
+            stationFieldGroup.style.display = 'block';
+        } else {
+            // Hide for other roles
+            stationFieldGroup.style.display = 'none';
+        }
+    }
+    
+    // Initial update based on current role
+    updateStationField();
+    
+    // Update on change
+    if (userTypeSelect) {
+        userTypeSelect.addEventListener('change', updateStationField);
+    }
+    
+    // Salary field validation
+    const salaryDaily = document.querySelector('input[name="salary_daily"]');
+    const salaryMonthly = document.querySelector('input[name="salary_monthly"]');
+    
+    function validateSalaryFields() {
+        const dailyValue = salaryDaily ? salaryDaily.value.trim() : '';
+        const monthlyValue = salaryMonthly ? salaryMonthly.value.trim() : '';
+        
+        if (!dailyValue && !monthlyValue) {
+            // This will be caught by form validation
+            return false;
+        }
+        return true;
+    }
+    
+    // Optional: Add real-time validation
+    if (salaryDaily && salaryMonthly) {
+        salaryDaily.addEventListener('blur', validateSalaryFields);
+        salaryMonthly.addEventListener('blur', validateSalaryFields);
+    }
+});
+</script>
+{% endblock %}

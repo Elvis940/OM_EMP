@@ -1,0 +1,814 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}{{ station_name }} Employees - OMStation{% endblock %}
+
+{% block extra_css %}
+<style>
+    .employees-container {
+        padding: 1.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        color: #2d3748;
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .page-subtitle {
+        color: #718096;
+        font-size: 1rem;
+        margin: 0;
+    }
+
+    .station-info {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .station-info h2 {
+        margin: 0 0 1rem 0;
+        font-size: 1.5rem;
+    }
+
+    .stats-bar {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin: 1.5rem 0;
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        text-align: center;
+        backdrop-filter: blur(10px);
+        min-width: 150px;
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        opacity: 0.9;
+        margin: 0.5rem 0 0 0;
+        font-weight: 600;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .employees-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .employees-table th {
+        background: #f8f9fa;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #2d3748;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .employees-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+    }
+
+    .employees-table tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .employees-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .editable-field {
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 0.5rem;
+        width: 80px;
+        text-align: center;
+        background: white;
+        transition: all 0.3s ease;
+    }
+
+    .editable-field:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .editable-field.updating {
+        background-color: #fff3cd;
+        border-color: #ffeaa7;
+    }
+
+    .salary-amount {
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .salary-updated {
+        animation: highlight 2s ease;
+    }
+
+    @keyframes highlight {
+        0% { background-color: #d4edda; }
+        100% { background-color: transparent; }
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #667eea;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-bottom: 1.5rem;
+    }
+
+    .back-button:hover {
+        background: #5a6fd8;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        color: white;
+    }
+
+    .export-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .export-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #48bb78;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .export-btn:hover {
+        background: #38a169;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+        color: white;
+    }
+
+    .export-btn.pdf {
+        background: #e53e3e;
+    }
+
+    .export-btn.pdf:hover {
+        background: #c53030;
+    }
+
+    .export-btn.excel {
+        background: #38a169;
+    }
+
+    .export-btn.excel:hover {
+        background: #2f855a;
+    }
+
+    .export-btn.csv {
+        background: #3182ce;
+    }
+
+    .export-btn.csv:hover {
+        background: #2b6cb0;
+    }
+
+    .totals-row {
+        background-color: #f7fafc !important;
+        font-weight: 700;
+        border-top: 2px solid #e2e8f0;
+    }
+
+    .totals-row td {
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+    /* Error Popup Styles */
+    .error-popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .error-popup.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .error-content {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        transform: translateY(-20px);
+        transition: transform 0.3s ease;
+    }
+
+    .error-popup.active .error-content {
+        transform: translateY(0);
+    }
+
+    .error-icon {
+        font-size: 3rem;
+        color: #e53e3e;
+        margin-bottom: 1rem;
+    }
+
+    .error-title {
+        color: #e53e3e;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .error-message {
+        color: #4a5568;
+        margin-bottom: 2rem;
+        line-height: 1.5;
+    }
+
+    .error-button {
+        background: #e53e3e;
+        color: white;
+        border: none;
+        padding: 0.75rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .error-button:hover {
+        background: #c53030;
+        transform: translateY(-2px);
+    }
+
+    /* Success Popup Styles */
+    .success-popup {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #48bb78;
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        max-width: 300px;
+    }
+
+    .success-popup.active {
+        transform: translateX(0);
+    }
+
+    .success-icon {
+        margin-right: 0.5rem;
+    }
+
+    /* Loading Spinner */
+    .loading-spinner {
+        display: none;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 20px;
+        height: 20px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: translate(-50%, -50%) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .editable-field:disabled {
+        background-color: #f7fafc;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+
+    .field-container {
+        position: relative;
+        display: inline-block;
+    }
+
+    @media (max-width: 768px) {
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .employees-table {
+            min-width: 800px;
+        }
+        
+        .stats-bar {
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            min-width: calc(50% - 1rem);
+        }
+        
+        .export-buttons {
+            flex-direction: column;
+        }
+        
+        .export-btn {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}{{ station_name }} Employees{% endblock %}
+
+{% block content %}
+<div class="employees-container">
+    <!-- Error Popup -->
+    <div class="error-popup" id="errorPopup">
+        <div class="error-content">
+            <div class="error-icon">⚠️</div>
+            <h3 class="error-title">Error</h3>
+            <p class="error-message" id="errorMessage">An error occurred while updating data.</p>
+            <button class="error-button" onclick="hideError()">OK</button>
+        </div>
+    </div>
+
+    <!-- Success Popup -->
+    <div class="success-popup" id="successPopup">
+        <span class="success-icon">✅</span>
+        <span id="successMessage">Data updated successfully!</span>
+    </div>
+
+    <!-- Back Button -->
+    <a href="{% url 'accounts:all_stations' %}" class="back-button">
+        <i class="fas fa-arrow-left"></i>
+        Back to All Stations
+    </a>
+
+    <!-- Export Buttons -->
+    <div class="export-buttons">
+        <a href="{% url 'accounts:export_pdf' station_name=station_name %}" class="export-btn pdf">
+            <i class="fas fa-file-pdf"></i>
+            Export PDF
+        </a>
+        <a href="{% url 'accounts:export_excel' station_name=station_name %}" class="export-btn excel">
+            <i class="fas fa-file-excel"></i>
+            Export Excel
+        </a>
+        <a href="{% url 'accounts:export_csv' station_name=station_name %}" class="export-btn csv">
+            <i class="fas fa-file-csv"></i>
+            Export CSV
+        </a>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">{{ station_name }} Station</h1>
+        <p class="page-subtitle">Employee Details and Salary Information</p>
+    </div>
+
+    <!-- Station Information -->
+    <div class="station-info">
+        <h2>Payroll {{ current_date }}</h2>
+        <p>Station Service OM/{{ station_name }}</p>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <p class="stat-number">{{ totals.total_employees }}</p>
+                <p class="stat-label">TOTAL EMPLOYEES</p>
+            </div>
+            <div class="stat-item">
+                <p class="stat-number">RWF {{ totals.total_gross_salary|floatformat:0 }}</p>
+                <p class="stat-label">TOTAL GROSS SALARY</p>
+            </div>
+            <div class="stat-item">
+                <p class="stat-number">RWF {{ totals.total_net_amount|floatformat:0 }}</p>
+                <p class="stat-label">TOTAL NET AMOUNT</p>
+            </div>
+            <div class="stat-item">
+                <p class="stat-number">{{ totals.total_days }}</p>
+                <p class="stat-label">TOTAL DAYS</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employees Table -->
+    <div class="table-container">
+        <table class="employees-table">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Full Name</th>
+                    <th>Station Name</th>
+                    <th>Position</th>
+                    <th class="text-right">Gross Salary</th>
+                    <th class="text-right">Daily Salary</th>
+                    <th class="text-center">Total Days</th>
+                    <th class="text-right">Total Salary</th>
+                    <th class="text-right">Deduction</th>
+                    <th class="text-right">Net Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employee_data %}
+                <tr data-employee-id="{{ emp.employee_id }}">
+                    <td class="text-center">{{ emp.no }}</td>
+                    <td>{{ emp.full_name }}</td>
+                    <td>{{ emp.station_name }}</td>
+                    <td>{{ emp.position }}</td>
+                    <td class="text-right salary-amount gross-salary" data-original-value="{{ emp.gross_salary }}">RWF {{ emp.gross_salary|floatformat:0 }}</td>
+                    <td class="text-right salary-amount daily-salary" data-original-value="{{ emp.daily_salary }}">RWF {{ emp.daily_salary|floatformat:0 }}</td>
+                    <td class="text-center">
+                        <div class="field-container">
+                            <input type="number" 
+                                   class="editable-field days-field" 
+                                   value="{{ emp.total_days }}" 
+                                   min="0" 
+                                   max="31"
+                                   data-field="total_days"
+                                   data-employee-id="{{ emp.employee_id }}"
+                                   data-original-value="{{ emp.total_days }}">
+                            <div class="loading-spinner" id="spinner-{{ emp.employee_id }}-days"></div>
+                        </div>
+                    </td>
+                    <td class="text-right salary-amount total-salary" data-original-value="{{ emp.total_salary }}">RWF {{ emp.total_salary|floatformat:0 }}</td>
+                    <td class="text-center">
+                        <div class="field-container">
+                            <input type="number" 
+                                   class="editable-field deduction-field" 
+                                   value="{{ emp.deduction|floatformat:0 }}" 
+                                   min="0"
+                                   step="1000"
+                                   data-field="deduction"
+                                   data-employee-id="{{ emp.employee_id }}"
+                                   data-original-value="{{ emp.deduction }}">
+                            <div class="loading-spinner" id="spinner-{{ emp.employee_id }}-deduction"></div>
+                        </div>
+                    </td>
+                    <td class="text-right salary-amount net-amount" data-original-value="{{ emp.net_amount }}">RWF {{ emp.net_amount|floatformat:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="text-center" style="padding: 2rem;">
+                        No employees found for {{ station_name }} station.
+                    </td>
+                </tr>
+                {% endfor %}
+                
+                <!-- Totals Row -->
+                {% if employee_data %}
+                <tr class="totals-row">
+                    <td class="text-center"></td>
+                    <td><strong>TOTAL AMOUNT PAID</strong></td>
+                    <td><strong>0</strong></td>
+                    <td><strong>0</strong></td>
+                    <td class="text-right salary-amount"><strong>RWF {{ totals.total_gross_salary|floatformat:0 }}</strong></td>
+                    <td class="text-right salary-amount"><strong>RWF {{ totals.total_daily_salary|floatformat:0 }}</strong></td>
+                    <td class="text-center"><strong>{{ totals.total_days }}</strong></td>
+                    <td class="text-right salary-amount"><strong>RWF {{ totals.total_salary|floatformat:0 }}</strong></td>
+                    <td class="text-right"><strong>RWF {{ totals.total_deduction|floatformat:0 }}</strong></td>
+                    <td class="text-right salary-amount"><strong>RWF {{ totals.total_net_amount|floatformat:0 }}</strong></td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Error and Success Popup Functions
+function showError(message) {
+    const errorPopup = document.getElementById('errorPopup');
+    const errorMessage = document.getElementById('errorMessage');
+    errorMessage.textContent = message;
+    errorPopup.classList.add('active');
+}
+
+function hideError() {
+    const errorPopup = document.getElementById('errorPopup');
+    errorPopup.classList.remove('active');
+}
+
+function showSuccess(message = 'Data updated successfully!') {
+    const successPopup = document.getElementById('successPopup');
+    const successMessage = document.getElementById('successMessage');
+    successMessage.textContent = message;
+    successPopup.classList.add('active');
+    
+    // Auto hide after 3 seconds
+    setTimeout(() => {
+        successPopup.classList.remove('active');
+    }, 3000);
+}
+
+// Function to show loading spinner
+function showLoading(employeeId, field) {
+    const spinner = document.getElementById(`spinner-${employeeId}-${field}`);
+    const inputField = document.querySelector(`[data-employee-id="${employeeId}"][data-field="${field}"]`);
+    if (spinner && inputField) {
+        spinner.style.display = 'block';
+        inputField.disabled = true;
+        inputField.classList.add('updating');
+    }
+}
+
+// Function to hide loading spinner
+function hideLoading(employeeId, field) {
+    const spinner = document.getElementById(`spinner-${employeeId}-${field}`);
+    const inputField = document.querySelector(`[data-employee-id="${employeeId}"][data-field="${field}"]`);
+    if (spinner && inputField) {
+        spinner.style.display = 'none';
+        inputField.disabled = false;
+        inputField.classList.remove('updating');
+    }
+}
+
+// Function to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Function to update salary display with animation
+function updateSalaryDisplay(row, data) {
+    // Update gross salary
+    const grossSalaryElement = row.querySelector('.gross-salary');
+    grossSalaryElement.textContent = 'RWF ' + Math.round(data.gross_salary).toLocaleString();
+    grossSalaryElement.classList.add('salary-updated');
+    
+    // Update total salary
+    const totalSalaryElement = row.querySelector('.total-salary');
+    totalSalaryElement.textContent = 'RWF ' + Math.round(data.total_salary).toLocaleString();
+    totalSalaryElement.classList.add('salary-updated');
+    
+    // Update net amount
+    const netAmountElement = row.querySelector('.net-amount');
+    netAmountElement.textContent = 'RWF ' + Math.round(data.net_amount).toLocaleString();
+    netAmountElement.classList.add('salary-updated');
+    
+    // Remove animation class after animation completes
+    setTimeout(() => {
+        grossSalaryElement.classList.remove('salary-updated');
+        totalSalaryElement.classList.remove('salary-updated');
+        netAmountElement.classList.remove('salary-updated');
+    }, 2000);
+}
+
+// Function to update employee data via AJAX - UPDATED URL
+function updateEmployeeData(employeeId, field, value) {
+    console.log('Updating employee:', employeeId, field, value);
+    
+    // Validate input
+    if (field === 'total_days') {
+        const days = parseInt(value);
+        if (isNaN(days) || days < 0 || days > 31) {
+            showError('Days must be a number between 0 and 31');
+            return false;
+        }
+    }
+    
+    if (field === 'deduction') {
+        const deduction = parseFloat(value);
+        if (isNaN(deduction) || deduction < 0) {
+            showError('Deduction must be a positive number');
+            return false;
+        }
+    }
+
+    showLoading(employeeId, field);
+    
+    const formData = new FormData();
+    formData.append('employee_id', employeeId);
+    formData.append('field', field);
+    formData.append('value', value);
+    
+    // Use the dedicated AJAX URL - FIXED
+    const updateUrl = "{% url 'accounts:update_employee_ajax' station_name=station_name %}";
+    console.log('Sending AJAX request to:', updateUrl);
+    
+    fetch(updateUrl, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: formData
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('Response data:', data);
+        hideLoading(employeeId, field);
+        
+        if (data.success) {
+            // Update the row with new data
+            const row = document.querySelector(`tr[data-employee-id="${employeeId}"]`);
+            if (row) {
+                updateSalaryDisplay(row, data);
+                
+                // Update the input field's original value
+                const inputField = row.querySelector(`[data-field="${field}"]`);
+                if (inputField) {
+                    inputField.dataset.originalValue = value;
+                }
+            }
+            showSuccess('Salary updated successfully!');
+            
+        } else {
+            showError(data.error || 'Failed to update data');
+            // Reset field to original value on error
+            const inputField = document.querySelector(`[data-employee-id="${employeeId}"][data-field="${field}"]`);
+            if (inputField && inputField.dataset.originalValue) {
+                inputField.value = inputField.dataset.originalValue;
+            }
+        }
+    })
+    .catch(error => {
+        hideLoading(employeeId, field);
+        console.error('Fetch Error:', error);
+        console.error('Error details:', {
+            employeeId: employeeId,
+            field: field,
+            value: value,
+            url: updateUrl
+        });
+        
+        showError('Network error: Please check your connection and try again. ' + error.message);
+        
+        // Reset field to original value on network error
+        const inputField = document.querySelector(`[data-employee-id="${employeeId}"][data-field="${field}"]`);
+        if (inputField && inputField.dataset.originalValue) {
+            inputField.value = inputField.dataset.originalValue;
+        }
+    });
+    
+    return true;
+}
+
+// Add event listeners to editable fields
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.editable-field').forEach(field => {
+        // Store original value
+        field.dataset.originalValue = field.value;
+        
+        field.addEventListener('change', function() {
+            const employeeId = this.dataset.employeeId;
+            const fieldName = this.dataset.field;
+            const value = this.value;
+            
+            if (value !== this.dataset.originalValue) {
+                const success = updateEmployeeData(employeeId, fieldName, value);
+                if (success) {
+                    this.dataset.originalValue = value;
+                }
+            }
+        });
+        
+        field.addEventListener('blur', function() {
+            const employeeId = this.dataset.employeeId;
+            const fieldName = this.dataset.field;
+            const value = this.value;
+            
+            if (value !== this.dataset.originalValue) {
+                const success = updateEmployeeData(employeeId, fieldName, value);
+                if (success) {
+                    this.dataset.originalValue = value;
+                }
+            }
+        });
+        
+        // Handle Enter key
+        field.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const employeeId = this.dataset.employeeId;
+                const fieldName = this.dataset.field;
+                const value = this.value;
+                
+                if (value !== this.dataset.originalValue) {
+                    const success = updateEmployeeData(employeeId, fieldName, value);
+                    if (success) {
+                        this.dataset.originalValue = value;
+                    }
+                }
+                this.blur();
+            }
+        });
+    });
+});
+
+// Close error popup when clicking outside
+document.getElementById('errorPopup').addEventListener('click', function(e) {
+    if (e.target === this) {
+        hideError();
+    }
+});
+
+// Close error popup with Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        hideError();
+    }
+});
+
+// Debug function to test AJAX
+function testAjax() {
+    console.log('Testing AJAX connection...');
+    const testEmployeeId = document.querySelector('[data-employee-id]')?.dataset.employeeId;
+    if (testEmployeeId) {
+        updateEmployeeData(testEmployeeId, 'deduction', '1000');
+    } else {
+        console.log('No employees found to test with');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}HR Dashboard - OMStation{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="dashboard-stats">
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-number">{{ total_users }}</div>
+        <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">👑</div>
+        <div class="stat-number">{{ total_admins }}</div>
+        <div class="stat-label">Admins</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">💼</div>
+        <div class="stat-number">{{ total_staff }}</div>
+        <div class="stat-label">Staff</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-number">{{ total_workers }}</div>
+        <div class="stat-label">Workers</div>
+    </div>
+</div>
+
+<!-- Main Dashboard Grid -->
+<div class="dashboard-grid">
+    <!-- Left Column -->
+    <div class="left-column">
+        <!-- Quick Actions -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h2 class="card-title">Quick Actions</h2>
+            </div>
+            <div class="quick-actions">
+                <a href="{% url 'accounts:admin_register' %}" class="action-btn">
+                    <div class="action-icon">👥</div>
+                    <div class="action-text">Add Admin</div>
+                </a>
+                <a href="#" class="action-btn">
+                    <div class="action-icon">⏰</div>
+                    <div class="action-text">Attendance</div>
+                </a>
+                <a href="#" class="action-btn">
+                    <div class="action-icon">💰</div>
+                    <div class="action-text">Payroll</div>
+                </a>
+                <a href="#" class="action-btn">
+                    <div class="action-icon">📊</div>
+                    <div class="action-text">Reports</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Activity</h2>
+                <div class="card-actions">
+                    <a href="#" class="btn btn-secondary">View All</a>
+                </div>
+            </div>
+            <ul class="activity-list">
+                <li class="activity-item">
+                    <div class="activity-icon">👥</div>
+                    <div class="activity-content">
+                        <div class="activity-title">New admin registered</div>
+                        <div class="activity-time">Just now</div>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon">⏰</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Attendance marked for Musanze</div>
+                        <div class="activity-time">1 hour ago</div>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon">💰</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Payroll processed</div>
+                        <div class="activity-time">2 hours ago</div>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon">📊</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Monthly report generated</div>
+                        <div class="activity-time">5 hours ago</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-column">
+        <!-- System Status -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h2 class="card-title">System Status</h2>
+            </div>
+            <div class="status-list">
+                <div class="status-item">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Authentication</span>
+                    <span class="status-badge">OK</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Database</span>
+                    <span class="status-badge">OK</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Storage</span>
+                    <span class="status-badge">OK</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Email</span>
+                    <span class="status-badge">OK</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Tasks -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h2 class="card-title">Quick Tasks</h2>
+            </div>
+            <div class="tasks-list">
+                <div class="task-item">
+                    <input type="checkbox" id="task1">
+                    <label for="task1">Review reports</label>
+                </div>
+                <div class="task-item">
+                    <input type="checkbox" id="task2">
+                    <label for="task2">Process payroll</label>
+                </div>
+                <div class="task-item">
+                    <input type="checkbox" id="task3">
+                    <label for="task3">Update records</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

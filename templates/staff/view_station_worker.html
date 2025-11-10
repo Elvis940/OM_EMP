@@ -1,0 +1,510 @@
+{% extends 'staff/base.html' %}
+{% load static %}
+
+{% block title %}{{ worker.get_full_name }} - {{ station }} Station - OMStation{% endblock %}
+
+{% block page_title %}Worker Details - {{ worker.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="view-worker-container">
+    <div class="worker-profile">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <h1 class="worker-name">{{ worker.get_full_name }}</h1>
+                <p class="worker-title">{{ worker.position|default:"No position specified" }}</p>
+                <div class="worker-badges">
+                    <span class="badge badge-role">{{ worker.get_position_display|default:"Worker" }}</span>
+                    <span class="badge badge-station">{{ worker.station }} Station</span>
+                    <span class="badge badge-status {% if worker.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {{ worker.is_active|yesno:"Active,Inactive" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Grid -->
+        <div class="info-grid">
+            <!-- Personal Information -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-user-circle"></i>
+                    Personal Information
+                </h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Employee ID:</span>
+                        <span class="info-value">{{ worker.employee_id }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">First Name:</span>
+                        <span class="info-value">{{ worker.first_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Name:</span>
+                        <span class="info-value">{{ worker.last_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Gender:</span>
+                        <span class="info-value">
+                            {% if worker.gender == 'M' %}
+                                Male
+                            {% elif worker.gender == 'F' %}
+                                Female
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-address-book"></i>
+                    Contact Information
+                </h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Phone Number:</span>
+                        <span class="info-value phone">{{ worker.phone_number }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value email">{{ worker.email|default:"Not provided" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">WhatsApp:</span>
+                        <span class="info-value">{{ worker.whatsapp_number|default:"Not provided" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Home Location:</span>
+                        <span class="info-value">
+                            {% if worker.home_location %}
+                                {{ worker.home_location|linebreaksbr }}
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Work Information -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-briefcase"></i>
+                    Work Information
+                </h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Position:</span>
+                        <span class="info-value">{{ worker.position|default:"Not specified" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Station:</span>
+                        <span class="info-value">{{ worker.station }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Salary Information:</span>
+                        <div class="info-value">
+                            <div class="salary-display">
+                                {% if worker.salary_daily %}
+                                    <div class="salary-item">
+                                        <span class="salary-type">Daily Salary:</span>
+                                        <span class="salary-amount">RWF {{ worker.salary_daily|floatformat:0 }}</span>
+                                    </div>
+                                {% endif %}
+                                {% if worker.salary_monthly %}
+                                    <div class="salary-item">
+                                        <span class="salary-type">Monthly Salary:</span>
+                                        <span class="salary-amount">RWF {{ worker.salary_monthly|floatformat:0 }}</span>
+                                    </div>
+                                {% endif %}
+                                {% if not worker.salary_daily and not worker.salary_monthly %}
+                                    <span class="empty-value">No salary information</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equipment Information -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-tshirt"></i>
+                    Equipment Information
+                </h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Uniform Provided:</span>
+                        <span class="info-value">
+                            <span class="status-badge {% if worker.uniform_details == 'YES' %}status-active{% else %}status-inactive{% endif %}">
+                                {{ worker.uniform_details|yesno:"Yes,No" }}
+                            </span>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Shoes Provided:</span>
+                        <span class="info-value">
+                            <span class="status-badge {% if worker.shoes_details == 'YES' %}status-active{% else %}status-inactive{% endif %}">
+                                {{ worker.shoes_details|yesno:"Yes,No" }}
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Information -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    System Information
+                </h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Account Status:</span>
+                        <span class="info-value">
+                            <span class="status-badge {% if worker.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                {{ worker.is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Date Added:</span>
+                        <span class="info-value">{{ worker.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Updated:</span>
+                        <span class="info-value">{{ worker.updated_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-section">
+        <div class="action-buttons">
+            <a href="{% url 'accounts:edit_station_worker' worker.employee_id %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i>
+                Edit Worker
+            </a>
+            <a href="{% url 'accounts:station_workers' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Back to Workers
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .view-worker-container {
+        padding: 0;
+    }
+
+    .worker-profile {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #10b981, #059669);
+        padding: 2rem;
+        color: white;
+        text-align: center;
+    }
+
+    @media (min-width: 768px) {
+        .profile-header {
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 1rem;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+    }
+
+    @media (min-width: 768px) {
+        .profile-avatar {
+            margin: 0;
+            flex-shrink: 0;
+        }
+    }
+
+    .profile-info {
+        flex: 1;
+    }
+
+    .worker-name {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .worker-title {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0 0 1rem 0;
+    }
+
+    .worker-badges {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    @media (min-width: 768px) {
+        .worker-badges {
+            justify-content: flex-start;
+        }
+    }
+
+    .badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .badge-role {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .badge-station {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .badge-status {
+        background: {% if worker.is_active %}rgba(255, 255, 255, 0.3){% else %}rgba(255, 255, 255, 0.1){% endif %};
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding: 2rem;
+    }
+
+    @media (min-width: 1024px) {
+        .info-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .info-section {
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+
+    .section-title {
+        color: var(--dark-color);
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0 0 1.5rem 0;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    @media (min-width: 480px) {
+        .info-item {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.9rem;
+        min-width: 120px;
+    }
+
+    .info-value {
+        color: #2d3748;
+        font-weight: 500;
+        flex: 1;
+        text-align: right;
+    }
+
+    @media (min-width: 480px) {
+        .info-value {
+            text-align: left;
+        }
+    }
+
+    .info-value.phone {
+        font-family: monospace;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value.email {
+        word-break: break-all;
+    }
+
+    .salary-display {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .salary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem;
+        border-radius: 6px;
+        background: white;
+        border: 1px solid #e5e7eb;
+    }
+
+    .salary-type {
+        font-weight: 600;
+        color: #4b5563;
+    }
+
+    .salary-amount {
+        font-weight: 700;
+        color: #059669;
+    }
+
+    .empty-value {
+        color: #9ca3af;
+        font-style: italic;
+    }
+
+    .status-badge {
+        padding: 0.3rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-active {
+        background: rgba(16, 185, 129, 0.1);
+        color: #065f46;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-inactive {
+        background: rgba(239, 68, 68, 0.1);
+        color: #991b1b;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .action-section {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+        .profile-header {
+            padding: 1.5rem;
+        }
+        
+        .worker-name {
+            font-size: 1.5rem;
+        }
+        
+        .info-grid {
+            padding: 1rem;
+            gap: 1rem;
+        }
+        
+        .info-section {
+            padding: 1rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+        }
+        
+        .worker-badges {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .badge {
+            width: 100%;
+            text-align: center;
+        }
+        
+        .info-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .info-value {
+            text-align: left;
+        }
+        
+        .salary-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+        }
+    }
+</style>
+{% endblock %}

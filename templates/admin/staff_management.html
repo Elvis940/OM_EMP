@@ -1,0 +1,809 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Staff Management - OMStation{% endblock %}
+
+{% block extra_css %}
+<style>
+    .staff-management {
+        padding: 1rem;
+    }
+
+    .page-header {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    @media (min-width: 768px) {
+        .page-header {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .staff-management {
+            padding: 0;
+        }
+    }
+
+    .page-title {
+        color: #2d3748;
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .header-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+    }
+
+    @media (min-width: 768px) {
+        .header-actions {
+            flex-direction: row;
+            align-items: center;
+            width: auto;
+        }
+    }
+
+    .search-container {
+        position: relative;
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+    }
+
+    .add-staff-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .add-staff-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #718096;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        overflow-x: auto;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1000px;
+    }
+
+    .table-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .table th {
+        padding: 1rem 1rem;
+        text-align: left;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .table td {
+        padding: 1rem 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .status-badge {
+        padding: 0.3rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: center;
+        display: inline-block;
+    }
+
+    .status-active {
+        background: rgba(34, 197, 94, 0.1);
+        color: #166534;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-inactive {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .role-badge {
+        padding: 0.3rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: center;
+        display: inline-block;
+    }
+
+    .role-manager {
+        background: rgba(59, 130, 246, 0.1);
+        color: #1e40af;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .role-accountant {
+        background: rgba(168, 85, 247, 0.1);
+        color: #7c3aed;
+        border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.4rem 0.75rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        white-space: nowrap;
+    }
+
+    .btn-view {
+        background: rgba(59, 130, 246, 0.1);
+        color: #1e40af;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-view:hover {
+        background: #1e40af;
+        color: white;
+    }
+
+    .btn-edit {
+        background: rgba(101, 163, 13, 0.1);
+        color: #3f6212;
+        border: 1px solid rgba(101, 163, 13, 0.3);
+    }
+
+    .btn-edit:hover {
+        background: #3f6212;
+        color: white;
+    }
+
+    .btn-deactivate {
+        background: rgba(245, 158, 11, 0.1);
+        color: #92400e;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-deactivate:hover {
+        background: #92400e;
+        color: white;
+    }
+
+    .btn-activate {
+        background: rgba(34, 197, 94, 0.1);
+        color: #166534;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-activate:hover {
+        background: #166534;
+        color: white;
+    }
+
+    .btn-delete {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-delete:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    .password-mask {
+        font-family: monospace;
+        letter-spacing: 1px;
+        color: #6b7280;
+        background: #f3f4f6;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+
+    .empty-state {
+        padding: 3rem 2rem;
+        text-align: center;
+        color: #718096;
+    }
+
+    .empty-state a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .empty-state a:hover {
+        text-decoration: underline;
+    }
+
+    .staff-name {
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .staff-contact {
+        font-size: 0.85rem;
+        color: #6b7280;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 15% auto;
+        padding: 0;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .modal-header.warning {
+        background: rgba(245, 158, 11, 0.1);
+        border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .modal-header.danger {
+        background: rgba(239, 68, 68, 0.1);
+        border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .modal-icon {
+        font-size: 1.5rem;
+    }
+
+    .modal-icon.warning {
+        color: #d97706;
+    }
+
+    .modal-icon.danger {
+        color: #dc2626;
+    }
+
+    .modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .modal-body {
+        padding: 2rem;
+        color: #4b5563;
+        line-height: 1.6;
+    }
+
+    .modal-footer {
+        padding: 1.5rem 2rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .modal-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .modal-btn-cancel {
+        background: #f3f4f6;
+        color: #4b5563;
+        border: 1px solid #d1d5db;
+    }
+
+    .modal-btn-cancel:hover {
+        background: #e5e7eb;
+    }
+
+    .modal-btn-confirm {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+
+    .modal-btn-confirm.warning {
+        background: #d97706;
+    }
+
+    .modal-btn-confirm.warning:hover {
+        background: #b45309;
+    }
+
+    .modal-btn-confirm.danger {
+        background: #dc2626;
+    }
+
+    .modal-btn-confirm.danger:hover {
+        background: #b91c1c;
+    }
+
+    @media (max-width: 768px) {
+        .table-container {
+            border-radius: 8px;
+            margin: 0 -1rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            justify-content: center;
+            padding: 0.5rem;
+            font-size: 0.7rem;
+        }
+        
+        .modal-content {
+            margin: 20% auto;
+            width: 95%;
+        }
+        
+        .modal-header,
+        .modal-body,
+        .modal-footer {
+            padding: 1rem 1.5rem;
+        }
+        
+        .modal-footer {
+            flex-direction: column;
+        }
+        
+        .modal-btn {
+            width: 100%;
+        }
+        
+        .header-actions {
+            gap: 0.75rem;
+        }
+        
+        .search-container {
+            min-width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stat-card {
+            padding: 1rem;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+        }
+        
+        .page-title {
+            font-size: 1.25rem;
+        }
+        
+        .add-staff-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="staff-management">
+    <!-- Header -->
+    <div class="page-header">
+        <h1 class="page-title">Staff Management</h1>
+        <div class="header-actions">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" 
+                       class="search-input" 
+                       placeholder="Search by name, ID, email, phone..." 
+                       id="staffSearch"
+                       onkeyup="searchStaff()">
+            </div>
+            <a href="{% url 'accounts:add_staff' %}" class="add-staff-btn">
+                <i class="fas fa-user-plus"></i>
+                Add New Staff
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_staff }}</div>
+            <div class="stat-label">Total Staff</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_station_managers }}</div>
+            <div class="stat-label">Station Managers</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_accountants }}</div>
+            <div class="stat-label">Accountants</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ active_staff }}</div>
+            <div class="stat-label">Active Staff</div>
+        </div>
+    </div>
+
+    <!-- Staff Table -->
+    <div class="table-container">
+        <table class="table" id="staffTable">
+            <thead class="table-header">
+                <tr>
+                    <th>Staff ID</th>
+                    <th>Name</th>
+                    <th>Phone Number</th>
+                    <th>Email</th>
+                    <th>Password</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if staff_members %}
+                    {% for staff in staff_members %}
+                    <tr>
+                        <td>
+                            <strong>{{ staff.employee_id }}</strong>
+                        </td>
+                        <td>
+                            <div class="staff-name">{{ staff.get_full_name }}</div>
+                        </td>
+                        <td>
+                            <div class="staff-contact">{{ staff.phone_number|default:"-" }}</div>
+                        </td>
+                        <td>
+                            <div class="staff-contact">{{ staff.email }}</div>
+                        </td>
+                        <td>
+                            <span class="password-mask">••••••••</span>
+                        </td>
+                        <td>
+                            <span class="role-badge {% if staff.user_type == 'STATION_MANAGER' %}role-manager{% else %}role-accountant{% endif %}">
+                                {{ staff.get_user_type_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge {% if staff.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                {{ staff.is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'accounts:view_staff' staff.employee_id %}" class="btn btn-view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                    View
+                                </a>
+                                <a href="{% url 'accounts:edit_staff' staff.employee_id %}" class="btn btn-edit" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                    Edit
+                                </a>
+                                
+                                {% if staff.is_active %}
+                                    <button type="button" class="btn btn-deactivate" title="Deactivate" onclick="showDeactivateModal('{{ staff.employee_id }}', '{{ staff.get_full_name }}')">
+                                        <i class="fas fa-user-slash"></i>
+                                        Deactivate
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-activate" title="Activate" onclick="showActivateModal('{{ staff.employee_id }}', '{{ staff.get_full_name }}')">
+                                        <i class="fas fa-user-check"></i>
+                                        Activate
+                                    </button>
+                                {% endif %}
+                                
+                                <button type="button" class="btn btn-delete" title="Delete" onclick="showDeleteModal('{{ staff.employee_id }}', '{{ staff.get_full_name }}')">
+                                    <i class="fas fa-trash"></i>
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <h3 style="color: #718096; margin-bottom: 1rem;">No Staff Members Found</h3>
+                                <p>Get started by adding your first staff member to the system.</p>
+                                <a href="{% url 'accounts:add_staff' %}" class="add-staff-btn" style="margin-top: 1rem;">
+                                    <i class="fas fa-user-plus"></i>
+                                    Add First Staff Member
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Deactivate Confirmation Modal -->
+<div id="deactivateModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header warning">
+            <i class="fas fa-exclamation-triangle modal-icon warning"></i>
+            <h3 class="modal-title">Deactivate Staff Account</h3>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to deactivate <strong id="deactivateStaffName"></strong>?</p>
+            <p>This will prevent them from logging into the system, but their data will be preserved.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal('deactivateModal')">Cancel</button>
+            <form method="POST" action="" id="deactivateForm" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="modal-btn modal-btn-confirm warning">Yes, Deactivate</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Activate Confirmation Modal -->
+<div id="activateModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-user-check modal-icon"></i>
+            <h3 class="modal-title">Activate Staff Account</h3>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to activate <strong id="activateStaffName"></strong>?</p>
+            <p>This will allow them to log into the system again.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal('activateModal')">Cancel</button>
+            <form method="POST" action="" id="activateForm" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="modal-btn modal-btn-confirm">Yes, Activate</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header danger">
+            <i class="fas fa-exclamation-circle modal-icon danger"></i>
+            <h3 class="modal-title">Delete Staff Account</h3>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to permanently delete <strong id="deleteStaffName"></strong>?</p>
+            <p style="color: #dc2626; font-weight: 600;">This action cannot be undone. All staff data will be permanently lost.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal('deleteModal')">Cancel</button>
+            <form method="POST" action="" id="deleteForm" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="modal-btn modal-btn-confirm danger">Yes, Delete Permanently</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Search functionality
+    function searchStaff() {
+        const input = document.getElementById('staffSearch');
+        const filter = input.value.toLowerCase();
+        const table = document.getElementById('staffTable');
+        const tr = table.getElementsByTagName('tr');
+
+        for (let i = 1; i < tr.length; i++) {
+            const td = tr[i].getElementsByTagName('td');
+            let found = false;
+            
+            for (let j = 0; j < td.length; j++) {
+                if (td[j]) {
+                    const txtValue = td[j].textContent || td[j].innerText;
+                    if (txtValue.toLowerCase().indexOf(filter) > -1) {
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            
+            tr[i].style.display = found ? '' : 'none';
+        }
+    }
+
+    // Modal functions
+    function showDeactivateModal(staffId, staffName) {
+        document.getElementById('deactivateStaffName').textContent = staffName;
+        document.getElementById('deactivateForm').action = "{% url 'accounts:deactivate_staff' 'STAFF_ID' %}".replace('STAFF_ID', staffId);
+        document.getElementById('deactivateModal').style.display = 'block';
+    }
+
+    function showActivateModal(staffId, staffName) {
+        document.getElementById('activateStaffName').textContent = staffName;
+        document.getElementById('activateForm').action = "{% url 'accounts:deactivate_staff' 'STAFF_ID' %}".replace('STAFF_ID', staffId);
+        document.getElementById('activateModal').style.display = 'block';
+    }
+
+    function showDeleteModal(staffId, staffName) {
+        document.getElementById('deleteStaffName').textContent = staffName;
+        document.getElementById('deleteForm').action = "{% url 'accounts:delete_staff' 'STAFF_ID' %}".replace('STAFF_ID', staffId);
+        document.getElementById('deleteModal').style.display = 'block';
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modals = document.getElementsByClassName('modal');
+        for (let modal of modals) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    }
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const modals = document.getElementsByClassName('modal');
+            for (let modal of modals) {
+                modal.style.display = 'none';
+            }
+        }
+    });
+
+    // Focus search input on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('staffSearch');
+        if (searchInput) {
+            searchInput.focus();
+        }
+    });
+</script>
+{% endblock %}

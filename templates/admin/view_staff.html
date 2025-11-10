@@ -1,0 +1,977 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Staff Details - {{ staff_member.get_full_name }} - OMStation{% endblock %}
+
+{% block extra_css %}
+<style>
+    .staff-details-container {
+        padding: 1rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    @media (min-width: 768px) {
+        .page-header {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .staff-details-container {
+            padding: 0;
+        }
+    }
+
+    .page-title {
+        color: #2d3748;
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+        background: #f7fafc;
+        color: #4a5568;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+        background: #edf2f7;
+    }
+
+    .btn-warning {
+        background: rgba(245, 158, 11, 0.1);
+        color: #92400e;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-warning:hover {
+        background: #92400e;
+        color: white;
+    }
+
+    .btn-success {
+        background: rgba(34, 197, 94, 0.1);
+        color: #166534;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-success:hover {
+        background: #166534;
+        color: white;
+    }
+
+    .btn-danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    /* Staff Profile Section */
+    .staff-profile {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        padding: 2rem;
+        color: white;
+        text-align: center;
+    }
+
+    @media (min-width: 768px) {
+        .profile-header {
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        margin: 0 auto 1rem;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+    }
+
+    @media (min-width: 768px) {
+        .profile-avatar {
+            margin: 0;
+            flex-shrink: 0;
+        }
+    }
+
+    .profile-info {
+        flex: 1;
+    }
+
+    .staff-name {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .staff-title {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0 0 1rem 0;
+    }
+
+    .staff-badges {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    @media (min-width: 768px) {
+        .staff-badges {
+            justify-content: flex-start;
+        }
+    }
+
+    .badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .badge-role {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .badge-station {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .badge-status {
+        background: {% if staff_member.is_active %}rgba(34, 197, 94, 0.3){% else %}rgba(239, 68, 68, 0.3){% endif %};
+    }
+
+    /* Information Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding: 2rem;
+    }
+
+    @media (min-width: 1024px) {
+        .info-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .info-section {
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+
+    .section-title {
+        color: #2d3748;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0 0 1.5rem 0;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-title i {
+        color: #667eea;
+    }
+
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    @media (min-width: 480px) {
+        .info-item {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.9rem;
+        min-width: 120px;
+    }
+
+    .info-value {
+        color: #2d3748;
+        font-weight: 500;
+        flex: 1;
+        text-align: right;
+    }
+
+    @media (min-width: 480px) {
+        .info-value {
+            text-align: left;
+        }
+    }
+
+    .info-value.phone {
+        font-family: monospace;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value.salary {
+        font-weight: 700;
+        color: #059669;
+    }
+
+    .info-value.email {
+        word-break: break-all;
+    }
+
+    .info-value.password {
+        font-family: monospace;
+        background: #f3f4f6;
+        padding: 0.3rem 0.6rem;
+        border-radius: 4px;
+        border: 1px solid #e5e7eb;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+
+    /* Work Information Section */
+    .work-info {
+        grid-column: 1 / -1;
+    }
+
+    @media (min-width: 1024px) {
+        .work-info {
+            grid-column: auto;
+        }
+    }
+
+    /* Action Section */
+    .action-section {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+
+    .action-title {
+        color: #2d3748;
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin: 0 0 1.5rem 0;
+    }
+
+    .action-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+        .action-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+    }
+
+    /* Empty state for missing data */
+    .empty-value {
+        color: #9ca3af;
+        font-style: italic;
+    }
+
+    /* Salary display styles */
+    .salary-display {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .salary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem;
+        border-radius: 6px;
+        background: white;
+        border: 1px solid #e5e7eb;
+    }
+
+    .salary-type {
+        font-weight: 600;
+        color: #4b5563;
+    }
+
+    .salary-amount {
+        font-weight: 700;
+        color: #059669;
+    }
+
+    /* Accountant specific styles */
+    .accountant-info {
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    .accountant-note {
+        color: #0369a1;
+        font-size: 0.85rem;
+        font-style: italic;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 15% auto;
+        padding: 0;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .modal-header.warning {
+        background: rgba(245, 158, 11, 0.1);
+        border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .modal-header.danger {
+        background: rgba(239, 68, 68, 0.1);
+        border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .modal-icon {
+        font-size: 1.5rem;
+    }
+
+    .modal-icon.warning {
+        color: #d97706;
+    }
+
+    .modal-icon.danger {
+        color: #dc2626;
+    }
+
+    .modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .modal-body {
+        padding: 2rem;
+        color: #4b5563;
+        line-height: 1.6;
+    }
+
+    .modal-footer {
+        padding: 1.5rem 2rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .modal-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .modal-btn-cancel {
+        background: #f3f4f6;
+        color: #4b5563;
+        border: 1px solid #d1d5db;
+    }
+
+    .modal-btn-cancel:hover {
+        background: #e5e7eb;
+    }
+
+    .modal-btn-confirm {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+
+    .modal-btn-confirm.warning {
+        background: #d97706;
+    }
+
+    .modal-btn-confirm.warning:hover {
+        background: #b45309;
+    }
+
+    .modal-btn-confirm.danger {
+        background: #dc2626;
+    }
+
+    .modal-btn-confirm.danger:hover {
+        background: #b91c1c;
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+        .staff-details-container {
+            padding: 0.5rem;
+        }
+        
+        .profile-header {
+            padding: 1.5rem;
+        }
+        
+        .staff-name {
+            font-size: 1.5rem;
+        }
+        
+        .info-grid {
+            padding: 1rem;
+            gap: 1rem;
+        }
+        
+        .info-section {
+            padding: 1rem;
+        }
+        
+        .action-section {
+            padding: 1.5rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1rem;
+            font-size: 0.8rem;
+        }
+        
+        .action-buttons {
+            justify-content: center;
+        }
+        
+        .modal-content {
+            margin: 20% auto;
+            width: 95%;
+        }
+        
+        .modal-header,
+        .modal-body,
+        .modal-footer {
+            padding: 1rem 1.5rem;
+        }
+        
+        .modal-footer {
+            flex-direction: column;
+        }
+        
+        .modal-btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+        }
+        
+        .staff-badges {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .badge {
+            width: 100%;
+            text-align: center;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .info-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .info-value {
+            text-align: left;
+        }
+        
+        .salary-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}Staff Details{% endblock %}
+
+{% block content %}
+<div class="staff-details-container">
+    <!-- Page Header (Only title, no buttons) -->
+    <div class="page-header">
+        <h1 class="page-title">Staff Details</h1>
+    </div>
+
+    <!-- Staff Profile -->
+    <div class="staff-profile">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <h1 class="staff-name">{{ staff_member.get_full_name }}</h1>
+                <p class="staff-title">{{ staff_member.get_user_type_display }}</p>
+                <div class="staff-badges">
+                    <span class="badge badge-role">{{ staff_member.get_user_type_display }}</span>
+                    {% if staff_member.user_type == 'STATION_MANAGER' and staff_member.station %}
+                        <span class="badge badge-station">{{ staff_member.station }}</span>
+                    {% elif staff_member.user_type == 'ACCOUNTANT' %}
+                        <span class="badge badge-station">All Stations</span>
+                    {% else %}
+                        <span class="badge badge-station">No Station</span>
+                    {% endif %}
+                    <span class="badge badge-status">
+                        {{ staff_member.is_active|yesno:"Active,Inactive" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <!-- Personal Information -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-user-circle"></i>
+                    Personal Information
+                </h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Staff ID:</span>
+                        <span class="info-value">{{ staff_member.employee_id }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">First Name:</span>
+                        <span class="info-value">{{ staff_member.first_name|default:"-" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Name:</span>
+                        <span class="info-value">{{ staff_member.last_name|default:"-" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Gender:</span>
+                        <span class="info-value">
+                            {% if staff_member.gender %}
+                                {% if staff_member.gender == 'M' %}
+                                    Male
+                                {% elif staff_member.gender == 'F' %}
+                                    Female
+                                {% elif staff_member.gender == 'O' %}
+                                    Other
+                                {% else %}
+                                    {{ staff_member.gender }}
+                                {% endif %}
+                            {% else %}
+                                <span class="empty-value">Not specified</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value email">{{ staff_member.email|default:"-" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Phone:</span>
+                        <span class="info-value phone">{{ staff_member.phone_number|default:"-" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-address-book"></i>
+                    Contact Information
+                </h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Home Location:</span>
+                        <span class="info-value">
+                            {% if staff_member.home_location %}
+                                {{ staff_member.home_location|linebreaksbr }}
+                            {% else %}
+                                <span class="empty-value">Not specified</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Work Information -->
+            <div class="info-section work-info">
+                <h3 class="section-title">
+                    <i class="fas fa-briefcase"></i>
+                    Work Information
+                </h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Role:</span>
+                        <span class="info-value">{{ staff_member.get_user_type_display }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Station:</span>
+                        <span class="info-value">
+                            {% if staff_member.user_type == 'STATION_MANAGER' %}
+                                {{ staff_member.station|default:"Not assigned" }}
+                            {% elif staff_member.user_type == 'ACCOUNTANT' %}
+                                <span class="accountant-note">Works across all stations</span>
+                            {% else %}
+                                {{ staff_member.station|default:"-" }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Salary Information:</span>
+                        <div class="info-value">
+                            <div class="salary-display">
+                                {% if staff_member.salary_daily %}
+                                    <div class="salary-item">
+                                        <span class="salary-type">Daily Salary:</span>
+                                        <span class="salary-amount">RWF {{ staff_member.salary_daily|floatformat:0 }}</span>
+                                    </div>
+                                {% endif %}
+                                {% if staff_member.salary_monthly %}
+                                    <div class="salary-item">
+                                        <span class="salary-type">Monthly Salary:</span>
+                                        <span class="salary-amount">RWF {{ staff_member.salary_monthly|floatformat:0 }}</span>
+                                    </div>
+                                {% endif %}
+                                {% if not staff_member.salary_daily and not staff_member.salary_monthly %}
+                                    <span class="empty-value">No salary information</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Account Status:</span>
+                        <span class="info-value">
+                            <span class="{% if staff_member.is_active %}status-active{% else %}status-inactive{% endif %}" 
+                                  style="padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">
+                                {{ staff_member.is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Date Joined:</span>
+                        <span class="info-value">{{ staff_member.date_joined|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Login:</span>
+                        <span class="info-value">
+                            {% if staff_member.last_login %}
+                                {{ staff_member.last_login|date:"M d, Y H:i" }}
+                            {% else %}
+                                <span class="empty-value">Never logged in</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Information -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-key"></i>
+                    Account Information
+                </h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Username:</span>
+                        <span class="info-value">{{ staff_member.username|default:"-" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Password:</span>
+                        <span class="info-value password">
+                            <em>Password is encrypted for security</em>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Account Created:</span>
+                        <span class="info-value">
+                            {% if staff_member.created_at %}
+                                {{ staff_member.created_at|date:"M d, Y H:i" }}
+                            {% else %}
+                                <span class="empty-value">Not available</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Updated:</span>
+                        <span class="info-value">
+                            {% if staff_member.updated_at %}
+                                {{ staff_member.updated_at|date:"M d, Y H:i" }}
+                            {% else %}
+                                <span class="empty-value">Not available</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="action-section">
+        <h3 class="action-title">Quick Actions</h3>
+        <div class="action-grid">
+            <a href="{% url 'accounts:edit_staff' staff_member.employee_id %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i>
+                Edit Information
+            </a>
+            
+            {% if staff_member.is_active %}
+                <button type="button" class="btn btn-warning" onclick="showDeactivateModal()">
+                    <i class="fas fa-user-slash"></i>
+                    Deactivate Account
+                </button>
+            {% else %}
+                <button type="button" class="btn btn-success" onclick="showActivateModal()">
+                    <i class="fas fa-user-check"></i>
+                    Activate Account
+                </button>
+            {% endif %}
+            
+            <a href="{% url 'accounts:staff_management' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Back to Staff List
+            </a>
+            
+            <button type="button" class="btn btn-danger" onclick="showDeleteModal()">
+                <i class="fas fa-trash"></i>
+                Delete Account
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Deactivate Confirmation Modal -->
+<div id="deactivateModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header warning">
+            <i class="fas fa-exclamation-triangle modal-icon warning"></i>
+            <h3 class="modal-title">Deactivate Staff Account</h3>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to deactivate <strong>{{ staff_member.get_full_name }}</strong>?</p>
+            <p>This will prevent them from logging into the system, but their data will be preserved.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal('deactivateModal')">Cancel</button>
+            <form method="POST" action="{% url 'accounts:deactivate_staff' staff_member.employee_id %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="modal-btn modal-btn-confirm warning">Yes, Deactivate</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Activate Confirmation Modal -->
+<div id="activateModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-user-check modal-icon"></i>
+            <h3 class="modal-title">Activate Staff Account</h3>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to activate <strong>{{ staff_member.get_full_name }}</strong>?</p>
+            <p>This will allow them to log into the system again.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal('activateModal')">Cancel</button>
+            <form method="POST" action="{% url 'accounts:deactivate_staff' staff_member.employee_id %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="modal-btn modal-btn-confirm">Yes, Activate</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header danger">
+            <i class="fas fa-exclamation-circle modal-icon danger"></i>
+            <h3 class="modal-title">Delete Staff Account</h3>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to permanently delete <strong>{{ staff_member.get_full_name }}</strong>?</p>
+            <p style="color: #dc2626; font-weight: 600;">This action cannot be undone. All staff data will be permanently lost.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal('deleteModal')">Cancel</button>
+            <form method="POST" action="{% url 'accounts:delete_staff' staff_member.employee_id %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="modal-btn modal-btn-confirm danger">Yes, Delete Permanently</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Modal functions
+    function showDeactivateModal() {
+        document.getElementById('deactivateModal').style.display = 'block';
+    }
+
+    function showActivateModal() {
+        document.getElementById('activateModal').style.display = 'block';
+    }
+
+    function showDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'block';
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modals = document.getElementsByClassName('modal');
+        for (let modal of modals) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    }
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const modals = document.getElementsByClassName('modal');
+            for (let modal of modals) {
+                modal.style.display = 'none';
+            }
+        }
+    });
+</script>
+{% endblock %}

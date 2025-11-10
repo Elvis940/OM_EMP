@@ -1,0 +1,335 @@
+{% extends 'staff/base.html' %}
+{% load static %}
+
+{% block title %}Edit {{ worker.get_full_name }} - {{ station }} Station - OMStation{% endblock %}
+
+{% block page_title %}Edit Worker - {{ worker.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="edit-worker-container">
+    <div class="form-container">
+        <form method="POST">
+            {% csrf_token %}
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.errors %}
+                <div class="alert alert-error">
+                    <strong>Please correct the errors below:</strong>
+                    <ul>
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>{{ field|title }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <!-- Personal Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-user"></i>
+                    Personal Information
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Gender</label>
+                        {{ form.gender }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Work Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-briefcase"></i>
+                    Work Information
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required">Position</label>
+                        {{ form.position }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Station</label>
+                        {{ form.station }}
+                        <small class="helptext">Worker is assigned to {{ station }} station</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Daily Salary (RWF)</label>
+                        {{ form.salary_daily }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Monthly Salary (RWF)</label>
+                        {{ form.salary_monthly }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-address-book"></i>
+                    Contact Information
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required">Phone Number</label>
+                        {{ form.phone_number }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        {{ form.email }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">WhatsApp Number</label>
+                        {{ form.whatsapp_number }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label required">Home Location</label>
+                    {{ form.home_location }}
+                </div>
+            </div>
+
+            <!-- Equipment Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-tshirt"></i>
+                    Equipment Information
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required">Uniform Provided</label>
+                        {{ form.uniform_details }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Shoes Provided</label>
+                        {{ form.shoes_details }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Information -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-id-card"></i>
+                    System Information
+                </h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required">Employee ID</label>
+                        {{ form.employee_id }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-label" for="{{ form.is_active.id_for_label }}">
+                                Active Account
+                            </label>
+                        </div>
+                        <small class="helptext">Uncheck to deactivate this worker's account</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="form-actions">
+                <a href="{% url 'accounts:view_station_worker' worker.employee_id %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Details
+                </a>
+                <a href="{% url 'accounts:station_workers' %}" class="btn btn-secondary">
+                    <i class="fas fa-users"></i>
+                    Back to Workers
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Update Worker
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .edit-worker-container {
+        padding: 0;
+    }
+
+    .form-container {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        padding: 2rem;
+    }
+
+    .form-section {
+        margin-bottom: 2.5rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .section-title {
+        color: var(--dark-color);
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.9rem;
+    }
+
+    .form-label.required::after {
+        content: " *";
+        color: #ef4444;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: var(--border-radius);
+        font-size: 0.9rem;
+        transition: var(--transition);
+        background: white;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-check-input {
+        width: 1.2rem;
+        height: 1.2rem;
+    }
+
+    .helptext {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .alert {
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 1.5rem;
+        border: 1px solid;
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #065f46;
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .alert-error {
+        background: rgba(239, 68, 68, 0.1);
+        color: #991b1b;
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e5e7eb;
+        flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+        background: #f8fafc;
+        color: #374151;
+        border: 1px solid #d1d5db;
+    }
+
+    .btn-secondary:hover {
+        background: #f1f5f9;
+    }
+
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 1.5rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

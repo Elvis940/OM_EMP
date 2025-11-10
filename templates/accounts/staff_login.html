@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login - OMStation</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <style>
+        /* Additional styles for role-based login */
+        .role-selection {
+            margin-bottom: 2rem;
+        }
+
+        .role-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 480px) {
+            .role-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .role-btn {
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            color: #4a5568;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .role-btn:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .role-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .login-form-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .login-form-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .role-description {
+            text-align: center;
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            padding: 0.75rem;
+            background: #f7fafc;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .success-message {
+            background: rgba(72, 187, 120, 0.1);
+            color: #276749;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(72, 187, 120, 0.3);
+        }
+
+        .login-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .login-links a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 0.5rem;
+        }
+
+        .login-links a:hover {
+            text-decoration: underline;
+        }
+
+        .links-separator {
+            color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <a href="{% url 'home' %}">
+                    <img src="{% static 'images/OmLogo-Trns.png' %}" alt="OMStation Logo" class="login-logo-img">
+                </a>
+                <h2>Staff Login</h2>
+                <p>Access staff management portal</p>
+            </div>
+
+            <!-- Login Type Buttons -->
+            <div class="login-buttons">
+                <a href="{% url 'accounts:admin_login' %}" class="login-btn">Admin</a>
+                <a href="{% url 'accounts:staff_login' %}" class="login-btn active">Staff</a>
+                <a href="{% url 'accounts:workers_login' %}" class="login-btn">Workers</a>
+            </div>
+
+            <!-- Role Selection -->
+            <div class="role-selection">
+                <h3 style="text-align: center; margin-bottom: 1rem; color: #2d3748;">Select Your Role</h3>
+                <div class="role-buttons">
+                    <button type="button" class="role-btn active" data-role="station_manager">
+                        <i class="fas fa-store"></i>
+                        Station Manager
+                    </button>
+                    <button type="button" class="role-btn" data-role="accountant">
+                        <i class="fas fa-calculator"></i>
+                        Accountant Officer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'error' %}error-message{% else %}success-message{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Station Manager Login Form -->
+            <form class="login-form-section active" id="stationManagerForm" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="role" value="station_manager">
+                
+                <div class="role-description">
+                    <i class="fas fa-info-circle"></i>
+                    Station Managers manage specific station operations and reports.
+                </div>
+
+                <div class="form-group">
+                    <label for="station_manager_username">Staff ID / Email</label>
+                    <input type="text" id="station_manager_username" name="username" class="form-control" placeholder="Enter staff ID or email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="station_manager_password">Password</label>
+                    <input type="password" id="station_manager_password" name="password" class="form-control" placeholder="Enter password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="station">Station</label>
+                    <select id="station" name="station" class="form-control" required>
+                        <option value="">Select station</option>
+                        <option value="Musanze">Musanze</option>
+                        <option value="Gisenyi">Gisenyi</option>
+                        <option value="Mahoko">Mahoko</option>
+                        <option value="Mukamira">Mukamira</option>
+                        <option value="Kabaya">Kabaya</option>
+                        <option value="Ngororero">Ngororero</option>
+                        <option value="Kidaho">Kidaho</option>
+                        <option value="Pfunda">Pfunda</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login as Station Manager
+                </button>
+            </form>
+
+            <!-- Accountant Login Form -->
+            <form class="login-form-section" id="accountantForm" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="role" value="accountant">
+                
+                <div class="role-description">
+                    <i class="fas fa-info-circle"></i>
+                    Accountant Officers manage financial records across all stations.
+                </div>
+
+                <div class="form-group">
+                    <label for="accountant_username">Staff ID / Email</label>
+                    <input type="text" id="accountant_username" name="username" class="form-control" placeholder="Enter staff ID or email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountant_password">Password</label>
+                    <input type="password" id="accountant_password" name="password" class="form-control" placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login as Accountant Officer
+                </button>
+            </form>
+
+            <div class="login-links">
+                <a href="#">Forgot Password?</a>
+                <span class="links-separator">•</span>
+                <a href="{% url 'home' %}">Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleButtons = document.querySelectorAll('.role-btn');
+        const stationManagerForm = document.getElementById('stationManagerForm');
+        const accountantForm = document.getElementById('accountantForm');
+        
+        // Function to switch between forms
+        function switchForm(selectedRole) {
+            // Remove active class from all buttons and forms
+            roleButtons.forEach(btn => btn.classList.remove('active'));
+            stationManagerForm.classList.remove('active');
+            accountantForm.classList.remove('active');
+            
+            // Add active class to selected button and form
+            const selectedButton = document.querySelector(`[data-role="${selectedRole}"]`);
+            selectedButton.classList.add('active');
+            
+            if (selectedRole === 'station_manager') {
+                stationManagerForm.classList.add('active');
+            } else if (selectedRole === 'accountant') {
+                accountantForm.classList.add('active');
+            }
+        }
+        
+        // Add click event listeners to role buttons
+        roleButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const role = this.getAttribute('data-role');
+                switchForm(role);
+            });
+        });
+        
+        // Form submission handling
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', function(e) {
+                // Clear any previous hidden role inputs
+                const hiddenInputs = this.querySelectorAll('input[type="hidden"]');
+                hiddenInputs.forEach(input => {
+                    if (input.name === 'role') {
+                        input.remove();
+                    }
+                });
+                
+                // Add the correct role based on which form is active
+                const roleInput = document.createElement('input');
+                roleInput.type = 'hidden';
+                roleInput.name = 'role';
+                
+                if (stationManagerForm.classList.contains('active')) {
+                    roleInput.value = 'station_manager';
+                } else {
+                    roleInput.value = 'accountant';
+                }
+                
+                this.appendChild(roleInput);
+            });
+        });
+    });
+    </script>
+    
+    <!-- Font Awesome for icons -->
+    <script src="https://kit.fontawesome.com/your-font-awesome-kit.js" crossorigin="anonymous"></script>
+</body>
+</html>

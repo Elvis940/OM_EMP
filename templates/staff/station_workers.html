@@ -1,0 +1,253 @@
+{% extends 'staff/base.html' %}
+{% load static %}
+
+{% block title %}Workers - {{ station }} Station - OMStation{% endblock %}
+
+{% block page_title %}Workers - {{ station }} Station{% endblock %}
+
+{% block content %}
+<div class="workers-container">
+    <div class="page-header">
+        <div class="header-content">
+            <h1>Workers Management</h1>
+            <p>Manage workers at {{ station }} station</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'accounts:add_station_worker' %}" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i>
+                Add New Worker
+            </a>
+        </div>
+    </div>
+
+    <!-- Workers Table -->
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Position</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for worker in workers %}
+                <tr>
+                    <td><strong>{{ worker.employee_id }}</strong></td>
+                    <td>
+                        <div class="worker-name">{{ worker.get_full_name }}</div>
+                        <div class="worker-email">{{ worker.email|default:"No email" }}</div>
+                    </td>
+                    <td>{{ worker.position|default:"Not specified" }}</td>
+                    <td>{{ worker.phone_number }}</td>
+                    <td>
+                        <span class="status-badge {% if worker.is_active %}status-active{% else %}status-inactive{% endif %}">
+                            {{ worker.is_active|yesno:"Active,Inactive" }}
+                        </span>
+                    </td>
+                              <!-- In the actions column, update the buttons -->
+<td>
+    <div class="action-buttons">
+        <a href="{% url 'accounts:view_station_worker' worker.employee_id %}" class="btn btn-sm btn-view" title="View">
+            <i class="fas fa-eye"></i>
+        </a>
+        <a href="{% url 'accounts:edit_station_worker' worker.employee_id %}" class="btn btn-sm btn-edit" title="Edit">
+            <i class="fas fa-edit"></i>
+        </a>
+    </div>
+</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <div class="empty-content">
+                            <i class="fas fa-users"></i>
+                            <h3>No Workers Found</h3>
+                            <p>Get started by adding your first worker to {{ station }} station.</p>
+                            <a href="{% url 'accounts:add_station_worker' %}" class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i>
+                                Add First Worker
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .workers-container {
+        padding: 0;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+    }
+
+    .header-content h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark-color);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .header-content p {
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--border-radius);
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .table-container {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        overflow-x: auto;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table th {
+        background: #f8fafc;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .table td {
+        padding: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .worker-name {
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    .worker-email {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+
+    .status-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-active {
+        background: rgba(16, 185, 129, 0.1);
+        color: #065f46;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-inactive {
+        background: rgba(239, 68, 68, 0.1);
+        color: #991b1b;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-sm {
+        padding: 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-view {
+        background: rgba(59, 130, 246, 0.1);
+        color: #1e40af;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-edit {
+        background: rgba(16, 185, 129, 0.1);
+        color: #065f46;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .empty-content i {
+        font-size: 3rem;
+        color: #d1d5db;
+        margin-bottom: 1rem;
+    }
+
+    .empty-content h3 {
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-content p {
+        color: #9ca3af;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .table-container {
+            border-radius: 0;
+            margin: 0 -1rem;
+        }
+    }
+</style>
+{% endblock %}

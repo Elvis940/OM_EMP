@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            color: #2d3748;
+            font-size: 24px;
+        }
+        .header h2 {
+            margin: 5px 0;
+            color: #718096;
+            font-size: 18px;
+        }
+        .info-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .info-section p {
+            margin: 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .totals-row {
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Payroll {{ current_date }}</h1>
+        <h2>Station Service OM/{{ station_name }}</h2>
+    </div>
+    
+    <div class="info-section">
+        <p><strong>Export Date:</strong> {{ export_date }}</p>
+        <p><strong>Total Employees:</strong> {{ totals.total_employees }}</p>
+        <p><strong>Total Gross Salary:</strong> RWF {{ totals.total_gross_salary|floatformat:0 }}</p>
+        <p><strong>Total Net Amount:</strong> RWF {{ totals.total_net_amount|floatformat:0 }}</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Full Name</th>
+                <th>Station Name</th>
+                <th>Position</th>
+                <th class="text-right">Gross Salary</th>
+                <th class="text-right">Daily Salary</th>
+                <th class="text-center">Total Days</th>
+                <th class="text-right">Total Salary</th>
+                <th class="text-right">Deduction</th>
+                <th class="text-right">Net Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employee_data %}
+            <tr>
+                <td class="text-center">{{ emp.no }}</td>
+                <td>{{ emp.full_name }}</td>
+                <td>{{ emp.station_name }}</td>
+                <td>{{ emp.position }}</td>
+                <td class="text-right">RWF {{ emp.gross_salary|floatformat:0 }}</td>
+                <td class="text-right">RWF {{ emp.daily_salary|floatformat:0 }}</td>
+                <td class="text-center">{{ emp.total_days }}</td>
+                <td class="text-right">RWF {{ emp.total_salary|floatformat:0 }}</td>
+                <td class="text-right">RWF {{ emp.deduction|floatformat:0 }}</td>
+                <td class="text-right">RWF {{ emp.net_amount|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+            
+            <!-- Totals Row -->
+            <tr class="totals-row">
+                <td class="text-center"></td>
+                <td><strong>TOTAL AMOUNT PAID</strong></td>
+                <td>0</td>
+                <td>0</td>
+                <td class="text-right"><strong>RWF {{ totals.total_gross_salary|floatformat:0 }}</strong></td>
+                <td class="text-right"><strong>RWF {{ totals.total_daily_salary|floatformat:0 }}</strong></td>
+                <td class="text-center"><strong>{{ totals.total_days }}</strong></td>
+                <td class="text-right"><strong>RWF {{ totals.total_salary|floatformat:0 }}</strong></td>
+                <td class="text-right"><strong>RWF {{ totals.total_deduction|floatformat:0 }}</strong></td>
+                <td class="text-right"><strong>RWF {{ totals.total_net_amount|floatformat:0 }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <div class="footer">
+        <p>Generated on {{ export_date }} | OMStation Employee Management System</p>
+    </div>
+</body>
+</html>

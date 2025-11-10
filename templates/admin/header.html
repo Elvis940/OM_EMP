@@ -1,0 +1,58 @@
+<header class="admin-header">
+    <div class="header-left">
+        <button class="sidebar-toggle" id="sidebarToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+    </div>
+
+    <div class="header-right">
+        <!-- Notifications -->
+        <div class="header-item notifications">
+            <button class="header-btn" id="notificationsBtn">
+                <span class="icon">🔔</span>
+                <span class="badge">3</span>
+            </button>
+        </div>
+
+        <!-- Messages -->
+        <div class="header-item messages">
+            <button class="header-btn" id="messagesBtn">
+                <span class="icon">✉️</span>
+                <span class="badge">5</span>
+            </button>
+        </div>
+
+        <!-- User Menu -->
+        <div class="header-item user-menu">
+            <button class="header-btn user-btn" id="userMenuBtn">
+                <div class="user-avatar-sm">
+                    {{ user.first_name|first }}{{ user.last_name|first }}
+                </div>
+                <span class="user-name">{{ user.first_name }}</span>
+                <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="user-dropdown" id="userDropdown">
+                <a href="#" class="dropdown-item">
+                    <span class="icon">👤</span>
+                    My Profile
+                </a>
+                <a href="{% url 'accounts:site_settings' %}" class="dropdown-item">
+                    <span class="icon">⚙️</span>
+                    Settings
+                </a>
+                <a href="#" class="dropdown-item">
+                    <span class="icon">🔐</span>
+                    Change Password
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="{% url 'accounts:logout' %}" class="dropdown-item logout">
+                    <span class="icon">🚪</span>
+                    Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</header>

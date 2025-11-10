@@ -1,0 +1,133 @@
+
+{% load static %}
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <!-- Logo Section -->
+    <div class="sidebar-logo">
+        <a href="{% url 'accounts:hr_dashboard' %}">
+            <img src="{% static 'images/OmLogo-Trns.png' %}" alt="OMStation Logo" class="logo-img">
+            <span class="logo-text">OMStation</span>
+        </a>
+        <button class="sidebar-close" id="sidebarClose">
+            <span>&times;</span>
+        </button>
+    </div>
+
+    <!-- User Info -->
+    <div class="sidebar-user">
+        <div class="user-avatar">
+            {{ user.first_name|first }}{{ user.last_name|first }}
+        </div>
+        <div class="user-info">
+            <div class="user-name">{{ user.get_full_name }}</div>
+            <div class="user-role">{{ user.get_user_type_display }}</div>
+        </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="sidebar-nav">
+        <ul class="nav-menu">
+            <!-- Dashboard -->
+            <li class="nav-item">
+                <a href="{% url 'accounts:hr_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'hr_dashboard' %}active{% endif %}">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Employee Management -->
+            <li class="nav-item">
+                <a href="#" class="nav-link has-dropdown">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">Employees</span>
+                    <span class="dropdown-arrow">▼</span>
+                </a>
+                <ul class="nav-dropdown">
+                    <li><a href="{% url 'accounts:employee_management' %}">All Employees</a></li>
+                    <li><a href="{% url 'accounts:add_employee' %}">Add Employee</a></li>
+                    <li><a href="#">Profiles</a></li>
+                    <li><a href="#">Departments</a></li>
+                </ul>
+            </li>
+
+            <!-- Attendance -->
+            <li class="nav-item">
+                <a href="#" class="nav-link has-dropdown">
+                    <span class="nav-icon">⏰</span>
+                    <span class="nav-text">Attendance</span>
+                    <span class="dropdown-arrow">▼</span>
+                </a>
+                <ul class="nav-dropdown">
+                    <li><a href="#">Mark Attendance</a></li>
+                    <li><a href="#">Records</a></li>
+                    <li><a href="#">Reports</a></li>
+                    <li><a href="#">Leave</a></li>
+                </ul>
+            </li>
+
+            <!-- Payroll -->
+            <li class="nav-item">
+                <a href="#" class="nav-link has-dropdown">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-text">Payroll</span>
+                    <span class="dropdown-arrow">▼</span>
+                </a>
+                <ul class="nav-dropdown">
+                    <li><a href="#">Salary</a></li>
+                    <li><a href="{% url 'accounts:all_stations' %}">All Stations</a></li>
+                    <li><a href="#">Deductions</a></li>
+                    <li><a href="#">Pay Slips</a></li>
+                    <li><a href="#">Reports</a></li>
+                </ul>
+            </li>
+
+            <!-- Reports -->
+            <li class="nav-item">
+                <a href="#" class="nav-link has-dropdown">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Reports</span>
+                    <span class="dropdown-arrow">▼</span>
+                </a>
+                <ul class="nav-dropdown">
+                    <li><a href="#">Employee</a></li>
+                    <li><a href="#">Attendance</a></li>
+                    <li><a href="#">Payroll</a></li>
+                    <li><a href="#">Performance</a></li>
+                </ul>
+            </li>
+
+            
+
+            <!-- In the User Management dropdown -->
+<li class="nav-item">
+    <a href="#" class="nav-link has-dropdown">
+        <span class="nav-icon">👤</span>
+        <span class="nav-text">User Management</span>
+        <span class="dropdown-arrow">▼</span>
+    </a>
+    <ul class="nav-dropdown">
+        <li><a href="{% url 'accounts:admin_register' %}">Add Admin</a></li>
+        <li><a href="{% url 'accounts:staff_management' %}">Manage Staff</a></li>
+        <li><a href="#">Manage Users</a></li>
+        <li><a href="#">User Roles</a></li>
+        <li><a href="#">Password Reset</a></li>
+    </ul>
+
+    <li class="nav-item">
+    <a href="{% url 'accounts:site_settings' %}" class="nav-link {% if request.resolver_match.url_name == 'site_settings' %}active{% endif %}">
+        <i class="fas fa-cog nav-icon"></i>
+        <span class="nav-text">Site Settings</span>
+    </a>
+</li>
+   </li>
+        </ul>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+        <a href="{% url 'accounts:logout' %}" class="footer-link logout">
+            <span class="nav-icon">🚪</span>
+            <span class="nav-text">Logout</span>
+        </a>
+    </div>
+</aside>

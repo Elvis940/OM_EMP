@@ -1,0 +1,207 @@
+{% extends 'accountants/base.html' %}
+{% load static %}
+
+{% block title %}Financial Dashboard - OMStation{% endblock %}
+
+{% block page_title %}Financial Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-content">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <div class="welcome-header">
+            <h1>Welcome back, {{ user.first_name }}! 💰</h1>
+            <p>Financial overview for {{ user.station }} Station - {{ current_date|date:"F d, Y" }}</p>
+        </div>
+        
+        <!-- Financial Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number">RWF 2,847,500</div>
+                    <div class="stat-label">Total Net Salary</div>
+                </div>
+                <div class="stat-trend positive">
+                    <i class="fas fa-arrow-up"></i>
+                    15%
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number">RWF 1,234,000</div>
+                    <div class="stat-label">Total dedutions</div>
+                </div>
+                <div class="stat-trend negative">
+                    <i class="fas fa-arrow-up"></i>
+                    8%
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number">RWF 1,613,500</div>
+                    <div class="stat-label">Net Profit</div>
+                </div>
+                <div class="stat-trend positive">
+                    <i class="fas fa-arrow-up"></i>
+                    22%
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Pending Approvals</div>
+                </div>
+                <div class="stat-trend neutral">
+                    <i class="fas fa-minus"></i>
+                    0%
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Financial Actions -->
+    <div class="quick-actions-section">
+        <h2>Financial Operations</h2>
+        <div class="actions-grid">
+            <a href="#" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div class="action-content">
+                    <h3>Process Payroll</h3>
+                    <p>Manage salary payments and deductions</p>
+                </div>
+            </a>
+            
+            <a href="#" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-money-check"></i>
+                </div>
+                <div class="action-content">
+                    <h3>Record Transaction</h3>
+                    <p>Add new income or expense entry</p>
+                </div>
+            </a>
+            
+            <a href="#" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="action-content">
+                    <h3>Generate Reports</h3>
+                    <p>Create financial statements and analysis</p>
+                </div>
+            </a>
+            
+            <a href="#" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <div class="action-content">
+                    <h3>Account Reconciliation</h3>
+                    <p>Verify and balance financial accounts</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Financial Activity -->
+    <div class="activity-section">
+        <div class="section-header">
+            <h2>Recent Financial Activity</h2>
+            <a href="#" class="view-all">View All Transactions</a>
+        </div>
+        <div class="activity-list">
+            <div class="activity-item">
+                <div class="activity-icon success">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                <div class="activity-content">
+                    <p><strong>Salary Payment</strong> processed for 24 employees</p>
+                    <span class="activity-amount positive">- RWF 4,800,000</span>
+                    <span class="activity-time">Today</span>
+                </div>
+            </div>
+            
+            <div class="activity-item">
+                <div class="activity-icon info">
+                    <i class="fas fa-arrow-up"></i>
+                </div>
+                <div class="activity-content">
+                    <p><strong>Station Revenue</strong> collected from operations</p>
+                    <span class="activity-amount negative">+ RWF 1,250,000</span>
+                    <span class="activity-time">Yesterday</span>
+                </div>
+            </div>
+            
+            <div class="activity-item">
+                <div class="activity-icon warning">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="activity-content">
+                    <p><strong>Equipment Purchase</strong> requires approval</p>
+                    <span class="activity-amount">RWF 850,000</span>
+                    <span class="activity-time">2 days ago</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Balances -->
+    <div class="accounts-section">
+        <div class="section-header">
+            <h2>Account Balances</h2>
+            <a href="#" class="view-all">Manage Accounts</a>
+        </div>
+        <div class="accounts-grid">
+            <div class="account-card">
+                <div class="account-header">
+                    <h3>Operating Account</h3>
+                    <span class="account-balance">RWF 3,245,000</span>
+                </div>
+                <div class="account-details">
+                    <span class="account-number">ACC-001-OP</span>
+                    <span class="account-status active">Active</span>
+                </div>
+            </div>
+            
+            <div class="account-card">
+                <div class="account-header">
+                    <h3>Payroll Account</h3>
+                    <span class="account-balance">RWF 1,500,000</span>
+                </div>
+                <div class="account-details">
+                    <span class="account-number">ACC-002-PR</span>
+                    <span class="account-status active">Active</span>
+                </div>
+            </div>
+            
+            <div class="account-card">
+                <div class="account-header">
+                    <h3>Tax Account</h3>
+                    <span class="account-balance">RWF 890,000</span>
+                </div>
+                <div class="account-details">
+                    <span class="account-number">ACC-003-TX</span>
+                    <span class="account-status warning">Due Soon</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

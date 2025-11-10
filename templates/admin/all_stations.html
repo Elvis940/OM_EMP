@@ -1,0 +1,386 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}All Stations - OMStation{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stations-container {
+        padding: 1.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .station-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.station-link:hover .station-box {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+
+    .page-title {
+        color: #2d3748;
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .page-subtitle {
+        color: #718096;
+        font-size: 1rem;
+        margin: 0;
+    }
+
+    .stations-flex {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+
+    .station-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+        width: 200px; /* Fixed smaller width */
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .station-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .station-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        opacity: 0.9;
+    }
+
+    .station-name {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin: 0 0 0.75rem 0;
+        line-height: 1.2;
+    }
+
+    .employee-count {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin: 0;
+        opacity: 0.9;
+        line-height: 1;
+    }
+
+    .employee-label {
+        font-size: 0.85rem;
+        opacity: 0.8;
+        margin: 0.25rem 0 0 0;
+        font-weight: 600;
+    }
+
+    .stats-bar {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-top: 2.5rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        background: white;
+        padding: 1.25rem 1.5rem;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+        min-width: 160px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #667eea;
+        margin: 0;
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: #718096;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin: 0.5rem 0 0 0;
+    }
+
+    /* More compact layout for better space utilization */
+    @media (max-width: 1200px) {
+        .stations-flex {
+            gap: 1.25rem;
+        }
+        
+        .station-box {
+            width: 180px;
+            padding: 1.25rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .stations-container {
+            padding: 1rem;
+        }
+        
+        .page-title {
+            font-size: 1.75rem;
+        }
+        
+        .stations-flex {
+            gap: 1rem;
+        }
+        
+        .station-box {
+            width: calc(50% - 1rem); /* Two columns on tablet */
+            padding: 1.25rem;
+        }
+        
+        .stats-bar {
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            min-width: calc(50% - 1rem);
+            padding: 1rem 1.25rem;
+        }
+        
+        .stat-number {
+            font-size: 1.75rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .station-box {
+            width: 100%; /* Single column on mobile */
+            max-width: 220px;
+            padding: 1.25rem;
+        }
+        
+        .station-name {
+            font-size: 1.25rem;
+        }
+        
+        .employee-count {
+            font-size: 2rem;
+        }
+        
+        .stat-item {
+            min-width: 100%;
+            padding: 1rem;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+        }
+        
+        .stats-bar {
+            gap: 0.75rem;
+        }
+    }
+
+    /* Even more compact alternative */
+    .compact-station-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.25rem;
+        border-radius: 10px;
+        text-align: center;
+        width: 160px; /* Even smaller */
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .compact-station-box:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .compact-station-icon {
+        font-size: 1.75rem;
+        margin-bottom: 0.75rem;
+        opacity: 0.9;
+    }
+
+    .compact-station-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        line-height: 1.2;
+    }
+
+    .compact-employee-count {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 0;
+        opacity: 0.9;
+        line-height: 1;
+    }
+
+    .compact-employee-label {
+        font-size: 0.8rem;
+        opacity: 0.8;
+        margin: 0.2rem 0 0 0;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}All Stations{% endblock %}
+
+{% block content %}
+<div class="stations-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">All Stations</h1>
+        <p class="page-subtitle">Overview of employees across all stations</p>
+    </div>
+
+    <!-- Choose between regular or compact version -->
+<!-- Regular Version (comment out to use compact) -->
+<div class="stations-flex">
+    <a href="{% url 'accounts:station_employees' station_name='Musanze' %}" class="station-link">
+        <div class="station-box">
+            <div class="station-icon">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h2 class="station-name">Musanze</h2>
+            <p class="employee-count">{{ musanze_count }}</p>
+            <p class="employee-label">EMPLOYEES</p>
+        </div>
+    </a>
+
+    <a href="{% url 'accounts:station_employees' station_name='Gisenyi' %}" class="station-link">
+        <div class="station-box">
+            <div class="station-icon">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h2 class="station-name">Gisenyi</h2>
+            <p class="employee-count">{{ gisenyi_count }}</p>
+            <p class="employee-label">EMPLOYEES</p>
+        </div>
+    </a>
+
+    <a href="{% url 'accounts:station_employees' station_name='Mahoko' %}" class="station-link">
+        <div class="station-box">
+            <div class="station-icon">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h2 class="station-name">Mahoko</h2>
+            <p class="employee-count">{{ mahoko_count }}</p>
+            <p class="employee-label">EMPLOYEES</p>
+        </div>
+    </a>
+
+    <a href="{% url 'accounts:station_employees' station_name='Mukamira' %}" class="station-link">
+        <div class="station-box">
+            <div class="station-icon">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h2 class="station-name">Mukamira</h2>
+            <p class="employee-count">{{ mukamira_count }}</p>
+            <p class="employee-label">EMPLOYEES</p>
+        </div>
+    </a>
+
+    <a href="{% url 'accounts:station_employees' station_name='Kabaya' %}" class="station-link">
+        <div class="station-box">
+            <div class="station-icon">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h2 class="station-name">Kabaya</h2>
+            <p class="employee-count">{{ kabaya_count }}</p>
+            <p class="employee-label">EMPLOYEES</p>
+        </div>
+    </a>
+
+    <a href="{% url 'accounts:station_employees' station_name='Ngororero' %}" class="station-link">
+        <div class="station-box">
+            <div class="station-icon">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h2 class="station-name">Ngororero</h2>
+            <p class="employee-count">{{ ngororero_count }}</p>
+            <p class="employee-label">EMPLOYEES</p>
+        </div>
+    </a>
+
+    <a href="{% url 'accounts:station_employees' station_name='Kidaho' %}" class="station-link">
+        <div class="station-box">
+            <div class="station-icon">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h2 class="station-name">Kidaho</h2>
+            <p class="employee-count">{{ kidaho_count }}</p>
+            <p class="employee-label">EMPLOYEES</p>
+        </div>
+    </a>
+
+    <a href="{% url 'accounts:station_employees' station_name='Pfunda' %}" class="station-link">
+        <div class="station-box">
+            <div class="station-icon">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h2 class="station-name">Pfunda</h2>
+            <p class="employee-count">{{ pfunda_count }}</p>
+            <p class="employee-label">EMPLOYEES</p>
+        </div>
+    </a>
+</div>
+    <!-- Compact Version (uncomment to use instead) -->
+    <!--
+    <div class="stations-flex">
+        <div class="compact-station-box">
+            <div class="compact-station-icon">
+                <i class="fas fa-gas-pump"></i>
+            </div>
+            <h2 class="compact-station-name">Musanze</h2>
+            <p class="compact-employee-count">{{ musanze_count }}</p>
+            <p class="compact-employee-label">EMPLOYEES</p>
+        </div>
+        ... repeat for other stations ...
+    </div>
+    -->
+
+    <!-- Statistics Bar -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <p class="stat-number">{{ total_employees }}</p>
+            <p class="stat-label">TOTAL EMPLOYEES</p>
+        </div>
+        <div class="stat-item">
+            <p class="stat-number">{{ total_stations }}</p>
+            <p class="stat-label">TOTAL STATIONS</p>
+        </div>
+        <div class="stat-item">
+            <p class="stat-number">{{ active_employees }}</p>
+            <p class="stat-label">ACTIVE EMPLOYEES</p>
+        </div>
+        <div class="stat-item">
+            <p class="stat-number">{{ average_per_station }}</p>
+            <p class="stat-label">AVERAGE PER STATION</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

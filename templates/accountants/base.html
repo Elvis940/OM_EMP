@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Accountant Portal - OMStation{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/accountant.css' %}">
+</head>
+<body>
+    <!-- Accountant Container -->
+    <div class="accountant-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <a href="{% url 'accounts:accountant_dashboard' %}">
+                    <img src="{% static 'images/OmLogo-Trns.png' %}" alt="OMStation Logo" class="logo-img">
+                    <span class="logo-text">OMStation Finance</span>
+                </a>
+                <button class="sidebar-close" id="sidebarClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- User Info -->
+            <div class="sidebar-user">
+                <div class="user-avatar">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">{{ user.get_full_name }}</div>
+                    <div class="user-role">{{ user.get_user_type_display }}</div>
+                    <div class="user-station">{{ user.station }} Station</div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="{% url 'accounts:accountant_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'accountant_dashboard' %}active{% endif %}">
+                            <i class="fas fa-tachometer-alt nav-icon"></i>
+                            <span class="nav-text">Financial Dashboard</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item has-dropdown">
+                        <a href="#" class="nav-link dropdown-toggle">
+                            <i class="fas fa-money-bill-wave nav-icon"></i>
+                            <span class="nav-text">Financial Accounts</span>
+                            <i class="fas fa-chevron-down dropdown-arrow"></i>
+                        </a>
+                        <ul class="nav-dropdown">
+                            <li><a href="#">View Accounts</a></li>
+                            <li><a href="#">Create Account</a></li>
+                            <li><a href="#">Account Transactions</a></li>
+                            <li><a href="#">Account Reconciliation</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item has-dropdown">
+                        <a href="#" class="nav-link dropdown-toggle">
+                            <i class="fas fa-file-invoice-dollar nav-icon"></i>
+                            <span class="nav-text">Payroll Management</span>
+                            <i class="fas fa-chevron-down dropdown-arrow"></i>
+                        </a>
+                        <ul class="nav-dropdown">
+                            <li><a href="#">Process Payroll</a></li>
+                            <li><a href="#">Salary Payments</a></li>
+                            <li><a href="#">Deductions & Bonuses</a></li>
+                            <li><a href="#">Payroll Reports</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item has-dropdown">
+                        <a href="#" class="nav-link dropdown-toggle">
+                            <i class="fas fa-chart-bar nav-icon"></i>
+                            <span class="nav-text">Financial Reports</span>
+                            <i class="fas fa-chevron-down dropdown-arrow"></i>
+                        </a>
+                        <ul class="nav-dropdown">
+                            <li><a href="#">Income Statement</a></li>
+                            <li><a href="#">Balance Sheet</a></li>
+                            <li><a href="#">Cash Flow</a></li>
+                            <li><a href="#">Budget vs Actual</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-receipt nav-icon"></i>
+                            <span class="nav-text">Expense Tracking</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-calculator nav-icon"></i>
+                            <span class="nav-text">Tax Management</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-cog nav-icon"></i>
+                            <span class="nav-text">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <a href="{% url 'accounts:logout' %}" class="footer-link logout">
+                    <i class="fas fa-sign-out-alt nav-icon"></i>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="accountant-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <h1 class="page-title">{% block page_title %}Financial Dashboard{% endblock %}</h1>
+                </div>
+                <div class="header-right">
+                    <div class="header-item">
+                        <button class="header-btn notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge">5</span>
+                        </button>
+                    </div>
+                    <div class="header-item">
+                        <button class="header-btn user-btn" id="userDropdownBtn">
+                            <div class="user-avatar-sm">
+                                {{ user.first_name|first|upper }}
+                            </div>
+                            <span class="user-name">{{ user.get_full_name }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-user"></i>
+                                My Profile
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="{% url 'accounts:logout' %}" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Wrapper -->
+            <div class="content-wrapper">
+                {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% block content %}
+                <!-- Content will be injected here -->
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple inline JavaScript for testing -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Accountant DOM loaded - testing dropdowns');
+        
+        // Test user dropdown
+        const userDropdownBtn = document.getElementById('userDropdownBtn');
+        const userDropdown = document.getElementById('userDropdown');
+        
+        if (userDropdownBtn && userDropdown) {
+            userDropdownBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                console.log('User dropdown clicked');
+                userDropdown.classList.toggle('show');
+            });
+            
+            // Close when clicking outside
+            document.addEventListener('click', function() {
+                userDropdown.classList.remove('show');
+            });
+        }
+        
+        // Test navigation dropdowns
+        const dropdownToggles = document.querySelectorAll('.has-dropdown .dropdown-toggle');
+        console.log('Found dropdown toggles:', dropdownToggles.length);
+        
+        dropdownToggles.forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                console.log('Nav dropdown clicked');
+                
+                const parentItem = this.closest('.has-dropdown');
+                parentItem.classList.toggle('active');
+                
+                // Close other dropdowns
+                dropdownToggles.forEach(otherToggle => {
+                    if (otherToggle !== this) {
+                        const otherParent = otherToggle.closest('.has-dropdown');
+                        otherParent.classList.remove('active');
+                    }
+                });
+            });
+        });
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.has-dropdown')) {
+                dropdownToggles.forEach(toggle => {
+                    const parentItem = toggle.closest('.has-dropdown');
+                    parentItem.classList.remove('active');
+                });
+            }
+        });
+        
+        // Sidebar toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('expanded');
+                mainContent.classList.toggle('sidebar-expanded');
+                sidebarToggle.classList.toggle('expanded');
+            });
+        }
+        
+        console.log('Accountant event listeners attached');
+    });
+    </script>
+
+    <!-- Also load external JS file -->
+    <script src="{% static 'js/accountant.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
